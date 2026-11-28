@@ -178,7 +178,8 @@ struct Profile {
     std::string options_file;         // [game] options_file: a file in the port's folder (NOME=valor lines) the launcher keeps with the
                                       // game's env options, so the exe opened straight from its folder uses them too
     std::vector<std::string> report_files;  // report_files = [...]: files a report carries besides the log (a * in
-                                            // the name: the newest that matches), joined into one text attachment
+                                            // the name: the newest that matches), joined into one text attachment;
+                                            // on Linux report_files_linux replaces it when present
     std::string port_file;            // the file that tells the port's own files are there (default: exe)
     std::string settings = "settings.toml";
     std::string ini;  // [game] ini: an .ini file of the game's, beside the settings, for options with target = "ini"

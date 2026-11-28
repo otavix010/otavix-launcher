@@ -192,6 +192,7 @@ bool Profile::Load(const fs::path& file, std::string& error) {
         }
         if (g["args_linux"].as_array()) list(g["args_linux"], args);
         if (g["wrap_linux"].as_array()) list(g["wrap_linux"], wrap);
+        if (g["report_files_linux"].as_array()) list(g["report_files_linux"], report_files);
         if (const toml::table* e = g["env_linux"].as_table()) {
             env.clear();
             for (auto& [k, v] : *e)
