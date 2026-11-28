@@ -5,7 +5,7 @@
 
 [hub]
 name = "Otavix Launcher"
-version = "1.0.132"
+version = "1.0.133"
 update_repo = "otavix010/otavix-launcher"
 accent = [220, 30, 38]
 
@@ -108,7 +108,7 @@ path = "%SystemDrive%/OtavixPorts/asuras-wrath"
 profile = "perfis/asuras-wrath.toml"
 repo = "otavix010/asuras-wrath-pc"
 branch = "main"
-platforms = { windows = "ok", linux = "soon" }
+platforms = { windows = "ok", linux = "beta" }
 
 [[games]]
 id = "dantes-inferno"
@@ -118,7 +118,7 @@ path = "%SystemDrive%/OtavixPorts/dantes-inferno"
 profile = "perfis/dantes-inferno.toml"
 repo = "otavix010/dantes-inferno-pc"
 branch = "main"
-platforms = { windows = "ok", linux = "soon" }
+platforms = { windows = "ok", linux = "beta" }
 
 [[games]]
 id = "silent-hill"
@@ -138,7 +138,7 @@ path = "%SystemDrive%/OtavixPorts/saints-row"
 profile = "perfis/saints-row.toml"
 repo = "otavix010/saints-row-pc"
 branch = "main"
-platforms = { windows = "ok", linux = "soon" }
+platforms = { windows = "ok", linux = "beta" }
 
 [[games]]
 id = "dirt-2"
@@ -148,7 +148,7 @@ path = "%SystemDrive%/OtavixPorts/dirt-2"
 profile = "perfis/dirt-2.toml"
 repo = "otavix010/dirt-2-pc"
 branch = "main"
-platforms = { windows = "ok", linux = "soon" }
+platforms = { windows = "ok", linux = "beta" }
 
 [[games]]
 id = "army-of-two"
@@ -415,7 +415,7 @@ repo = "otavix010/blade-2-pc"
 
 branch = "main"
 
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 [[games]]
 

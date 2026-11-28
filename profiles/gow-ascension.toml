@@ -45,7 +45,7 @@ skip_prereqs_linux = true
 command = ["%SystemRoot%/System32/WindowsPowerShell/v1.0/powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "{dir}/gerar.ps1", "-Disco", "{disco}", "-Update", "{update}", "-Firmware", "{firmware}"]
 redo = ["-RefazerDe", "4"]  # new code of the port: the PPU, SPU and build steps again, not the disc nor the firmware
 version = { pt = "God of War: Ascension dos EUA (BCUS98232) ou da Europa (BCES01741, BCES01742), o disco e o update 1.04 da mesma versão", en = "God of War: Ascension, US (BCUS98232) or Europe (BCES01741, BCES01742): the disc and the 1.04 update of the same version", es = "God of War: Ascension de EE. UU. (BCUS98232) o de Europa (BCES01741, BCES01742): el disco y el update 1.04 de la misma versión" }
-time = { pt = "Leva de 4 a 20 minutos, conforme o processador, e só uma vez. Precisa de uns 10 GB livres.", en = "It takes 4 to 20 minutes depending on the processor, and only once. About 10 GB free are needed.", es = "Tarda de 4 a 20 minutos según el procesador, y solo una vez. Hacen falta unos 10 GB libres." }
+time = { pt = "Leva de 4 a 20 minutos, conforme o processador, e só uma vez. Precisa de uns 10 GB livres; no Linux, mais uns 10 GB na primeira vez para as ferramentas, reaproveitadas pelos outros ports.", en = "It takes 4 to 20 minutes depending on the processor, and only once. About 10 GB free are needed; on Linux, about 10 GB more the first time for the tools, shared with the other ports.", es = "Tarda de 4 a 20 minutos según el procesador, y solo una vez. Hacen falta unos 10 GB libres; en Linux, unos 10 GB más la primera vez para las herramientas, compartidas con los otros ports." }
 
 [[install.prereqs]]
 name = "Python 3"
