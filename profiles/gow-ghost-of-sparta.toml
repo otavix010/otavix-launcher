@@ -11,6 +11,12 @@ exe = "bin/gow-ghost-of-sparta.exe"
 port_file = "gerar.ps1"
 args = ["{iso}", "{dir}/bin/imagem.bin"]
 env = { PSP_LOG = "{dir}/out/psp.log", PSP_MS0 = "{dir}/ms0", PSP_PGD = "{dir}/bin/pgd", PSP_TEXTURAS = "{dir}/texturas" }
+# on Linux/SteamOS: the generator (scripts/linux/gerar.sh) wrote jogar.sh, which opens the same .exe through Proton (D3D11 by DXVK); run through bash,
+# never directly, and it sets its own PSP_* paths when the launcher does not hand them over
+exe_linux = ["jogar.sh"]
+wrap_linux = ["bash"]
+args_linux = []
+env_linux = {}
 log_file = "out/jogo.log"  # the console (stdout/stderr); the engine's own log is out/psp.log (PSP_LOG)
 report_files = ["out/psp.log"]  # the engine's own log (PSP_LOG): out/jogo.log stays empty, the engine writes nothing to the console
 logs = "out"
@@ -41,6 +47,12 @@ done = "out/gerar/6_jogar.ok"
 marks = "out/gerar"
 command = ["%SystemRoot%/System32/WindowsPowerShell/v1.0/powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "{dir}/gerar.ps1", "-Iso", "{iso}", "-Jogo", "gos"]
 redo = ["-RefazerDe", "3"]  # new engine or port code: the engine, the translation and the build again, not the disc
+# on Linux the generator is scripts/linux/gerar.sh (run through bash); it checks the tools itself ("[gerar] ERRO: ...") and marks its steps in out/gerar_linux (the last, 6_jogar.ok)
+command_linux = ["bash", "{dir}/scripts/linux/gerar.sh", "--iso", "{iso}", "--jogo", "gos"]
+redo_linux = ["--de", "3_engine"]
+done_linux = "out/gerar_linux/6_jogar.ok"
+marks_linux = "out/gerar_linux"
+skip_prereqs_linux = true
 version = { pt = "God of War: Ghost of Sparta dos EUA (UCUS-98737, inglês/francês/espanhol): a imagem .iso do UMD", en = "God of War: Ghost of Sparta, US (UCUS-98737, English/French/Spanish): the UMD's .iso image", es = "God of War: Ghost of Sparta de EE. UU. (UCUS-98737, inglés/francés/español): la imagen .iso del UMD" }
 time = { pt = "Leva menos de um minuto num PC atual (alguns minutos num mais fraco), e só uma vez. Baixa o Python embutido (11 MB), o FFmpeg (75 MB) e a engine do port (menos de 1 MB); não instala Python nem Git.", en = "It takes under a minute on a current PC (a few minutes on a weaker one), and only once. It downloads an embedded Python (11 MB), FFmpeg (75 MB) and the port's engine (under 1 MB); it installs neither Python nor Git.", es = "Tarda menos de un minuto en un PC actual (unos minutos en uno más débil), y solo una vez. Descarga un Python integrado (11 MB), FFmpeg (75 MB) y el motor del port (menos de 1 MB); no instala Python ni Git." }
 

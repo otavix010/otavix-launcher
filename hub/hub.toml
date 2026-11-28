@@ -5,7 +5,7 @@
 
 [hub]
 name = "Otavix Launcher"
-version = "1.0.131"
+version = "1.0.132"
 update_repo = "otavix010/otavix-launcher"
 accent = [220, 30, 38]
 
@@ -441,7 +441,7 @@ path = "%SystemDrive%/OtavixPorts/gow-chains-of-olympus"
 profile = "perfis/gow-chains-of-olympus.toml"
 repo = "otavix010/gow-chains-pc"
 branch = "main"
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 [[games]]
 id = "gow-ghost-of-sparta"
@@ -451,4 +451,4 @@ path = "%SystemDrive%/OtavixPorts/gow-ghost-of-sparta"
 profile = "perfis/gow-ghost-of-sparta.toml"
 repo = "otavix010/gow-chains-pc"
 branch = "main"
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
