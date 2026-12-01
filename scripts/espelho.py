@@ -149,6 +149,9 @@ def main():
     guardar(f'espelho/repos/{DONO}/otavix-launcher/releases.lista.json', json.dumps(lista, ensure_ascii=False))
     print(f'launcher: {LAUNCHER[0]}')
     for key, arquivo in FIXOS.items():
+        if not Path(arquivo).exists():  # the copy was cleaned up from this PC: what is in R2 stays
+            print(f'{key}: sem copia local, fica a do R2')
+            continue
         envios.append((key, Path(arquivo)))
     for jogo, arquivos in ARTE.items():
         for nome in arquivos:
