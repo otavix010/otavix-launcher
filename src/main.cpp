@@ -3193,10 +3193,22 @@ std::string WrongDisc(Game& gm) {
     for (const BuildInput& b : gm.prof.install.inputs) {
         std::string v = gm.store.GetOwn(b.key);
         if (b.disc_id.empty() || v.empty()) continue;
-        std::string found = DiscId(FromU8(v)), a = norm(found), e = norm(b.disc_id);
-        if (a.size() < 4 || e.size() < 4 || a[2] == e[2]) continue;
+        std::string found = DiscId(FromU8(v)), a = norm(found);
+        // disc_id may list more than one release, separated by "|" (a port that takes the US and the European disc):
+        // the disc is right when it is of the region of any of them
+        bool right = a.size() < 4;
+        std::string shown;
+        for (size_t from = 0; from <= b.disc_id.size() && !right;) {
+            size_t bar = b.disc_id.find('|', from);
+            std::string part = b.disc_id.substr(from, bar == std::string::npos ? std::string::npos : bar - from), e = norm(part);
+            if (e.size() < 4 || a[2] == e[2]) right = true;
+            shown += (shown.empty() ? "" : " / ") + part;
+            if (bar == std::string::npos) break;
+            from = bar + 1;
+        }
+        if (right) continue;
         return L3("o disco que você escolheu é de outra versão (", "the disc you picked is another release (", "el disco que elegiste es de otra versión (") + found +
-               L3("), e o port só funciona com a versão ", "), and the port only works with release ", "), y el port solo funciona con la versión ") + b.disc_id +
+               L3("), e o port só funciona com a versão ", "), and the port only works with release ", "), y el port solo funciona con la versión ") + shown +
                L3(": os arquivos das outras versões são diferentes e o jogo não abre. Clique em \"Escolher o disco de novo\" e escolha uma cópia da versão certa.",
                   ": the files of the other releases are different and the game does not start. Click \"Pick the disc again\" and pick a copy of the right release.",
                   ": los archivos de las otras versiones son distintos y el juego no se abre. Pulsa \"Elegir el disco de nuevo\" y elige una copia de la versión correcta.");
