@@ -43,7 +43,7 @@ BRANCH = {  # repository: local clone (origin/main is what was published)
     'blade-2-pc': r'E:\RecompDev\ps2\repos\blade-2-pc',
 }
 RELEASE = {  # repository: (tag, package)
-    'fifa-street-2-pc': ('v1.0.18', r'C:\Users\otavi\fifa-pub\FIFAStreet2.zip'),
+    'fifa-street-2-pc': ('v1.0.18', r'C:\Users\otavi\fifa-pub\FIFAStreet2.zip', r'C:\Users\otavi\fifa-pub\FIFAStreet2-linux-x64.zip'),
     'gow-betrayal-pc': ('v1.0.3', r'C:\Users\otavi\gowa-guardado-18-11\gowb_entrega\gowb-port-windows-x64.zip', r'C:\Users\otavi\gowa-guardado-18-11\gowb_entrega\gowb-port-linux-x64.tar.gz'),
     'infamous-second-son-pc': ('v1.0.20', r'C:\infamous\pacote-v1020\infamous-second-son-windows-x64.zip', r'C:\infamous\pacote-v1020\infamous-second-son-linux-x64.tar.gz'),
 }
