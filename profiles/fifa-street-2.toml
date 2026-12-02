@@ -11,6 +11,8 @@ exe_linux = ["jogar.sh"]
 wrap_linux = ["bash"]
 args_linux = []
 env_linux = {}
+# on Windows the game writes its errors and the crash report (code, address, module) to logs/fifast2.log; older rounds are kept as fifast2.1.log to fifast2.3.log
+report_files = ["logs/*.log"]
 report_files_linux = ["logs/proton.log", "logs/fifast2.log", "logs/compile.log"]
 settings = "settings.toml"
 logs = "logs"
