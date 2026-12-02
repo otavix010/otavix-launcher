@@ -58,7 +58,7 @@ library = "xbox"
 path = "ports/fifa-street-2"
 profile = "perfis/fifa-street-2.toml"
 repo = "otavix010/fifa-street-2-pc"
-platforms = { windows = "ok", linux = "soon" }
+platforms = { windows = "ok", linux = "beta" }
 
 [[games]]
 id = "gow-ascension"
@@ -187,7 +187,7 @@ repo = "otavix010/spawn-armageddon-pc"
 
 branch = "main"
 
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 
 
@@ -335,7 +335,7 @@ repo = "otavix010/god-of-war-pc"
 
 branch = "main"
 
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 [[games]]
 
@@ -351,7 +351,7 @@ repo = "otavix010/god-of-war-2-pc"
 
 branch = "main"
 
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 [[games]]
 
@@ -367,7 +367,7 @@ repo = "otavix010/castlevania-lament-of-innocence-pc"
 
 branch = "main"
 
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 [[games]]
 
@@ -383,7 +383,7 @@ repo = "otavix010/castlevania-curse-of-darkness-pc"
 
 branch = "main"
 
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 [[games]]
 
@@ -399,7 +399,7 @@ repo = "otavix010/tekken-5-pc"
 
 branch = "main"
 
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 [[games]]
 

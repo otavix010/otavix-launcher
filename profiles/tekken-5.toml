@@ -12,6 +12,12 @@ port_file = "gerar.ps1"
 args = ["{dir}/trabalho/disc/SLUS_210.59"]
 # the ISO picked when making it (the game reads its sectors) and the disc's files; the rest comes from bin\ambiente.txt
 env = { PS2X_CD_IMAGE = "{iso}", PS2X_CD_ROOT = "{dir}/trabalho/disc" }
+# on Linux/SteamOS: the generator (scripts/linux/gerar.sh) wrote jogar.sh, which opens the same engine through Proton (OpenGL); run through bash, never directly,
+# and it reads the ISO from trabalho/iso.txt and sets its own paths, so the Windows env is not handed over
+exe_linux = ["jogar.sh"]
+wrap_linux = ["bash"]
+args_linux = []
+env_linux = {}
 log_file = "out/jogo.log"
 logs = "out"
 accent = [190, 70, 20]
@@ -40,8 +46,14 @@ done = "out/gerar/7_jogar.ok"
 marks = "out/gerar"
 command = ["%SystemRoot%/System32/WindowsPowerShell/v1.0/powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "{dir}/gerar.ps1", "-Iso", "{iso}"]
 redo = ["-RefazerDe", "3"]  # new engine or port code: the engine, the translation, the VU1 and the build again, not the disc
+# on Linux the generator is scripts/linux/gerar.sh (run through bash); it checks the tools itself ("[gerar] ERRO: ...") and marks its steps in out/gerar_linux (the last, 7_jogar.ok)
+command_linux = ["bash", "{dir}/scripts/linux/gerar.sh", "--iso", "{iso}"]
+redo_linux = ["--de", "3_motor"]
+done_linux = "out/gerar_linux/7_jogar.ok"
+marks_linux = "out/gerar_linux"
+skip_prereqs_linux = true
 version = { pt = "Tekken 5 dos EUA (SLUS-21059): a imagem .iso do DVD do PlayStation 2", en = "Tekken 5, US (SLUS-21059): the PlayStation 2 DVD's .iso image", es = "Tekken 5 de EE. UU. (SLUS-21059): la imagen .iso del DVD de PlayStation 2" }
-time = { pt = "Leva de alguns minutos a meia hora, conforme o processador, e só uma vez. Baixa o motor do port (uns 16 MB); não precisa de Python nem de Git.", en = "It takes from a few minutes to half an hour depending on the processor, and only once. It downloads the port's engine (about 16 MB); no Python or Git needed.", es = "Tarda de unos minutos a media hora según el procesador, y solo una vez. Descarga el motor del port (unos 16 MB); no necesita Python ni Git." }
+time = { pt = "Leva de alguns minutos a meia hora, conforme o processador, e só uma vez. Baixa o motor do port (uns 16 MB); não precisa de Python nem de Git. No Linux, a primeira vez também baixa o compilador e o SDK do Windows (alguns GB no disco, reaproveitados pelos outros ports) e demora mais, conforme a internet.", en = "It takes from a few minutes to half an hour depending on the processor, and only once. It downloads the port's engine (about 16 MB); no Python or Git needed. On Linux, the first time also downloads the compiler and the Windows SDK (a few GB on disk, shared with the other ports) and takes longer, depending on your connection.", es = "Tarda de unos minutos a media hora según el procesador, y solo una vez. Descarga el motor del port (unos 16 MB); no necesita Python ni Git. En Linux, la primera vez también descarga el compilador y el SDK de Windows (unos GB en disco, compartidos con los otros ports) y tarda más, según la conexión." }
 
 [[install.prereqs]]
 name = "Visual Studio Build Tools (C++ e CMake)"

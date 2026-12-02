@@ -6,6 +6,12 @@
 title = "FIFA Street 2"
 subtitle = { pt = "Port nativo para PC · recompilação estática do Xbox", en = "Native PC port · static recompilation of the Xbox game", es = "Port nativo para PC · recompilación estática de Xbox" }
 exe = "FIFAStreet2.exe"
+# on Linux/SteamOS: the package carries jogar.sh, which opens the same game through Proton; run through bash, never directly
+exe_linux = ["jogar.sh"]
+wrap_linux = ["bash"]
+args_linux = []
+env_linux = {}
+report_files_linux = ["logs/proton.log", "logs/fifast2.log", "logs/compile.log"]
 settings = "settings.toml"
 logs = "logs"
 saves = ["hdd/E/UDATA/45410085", "hdd/E/TDATA/45410085"]
