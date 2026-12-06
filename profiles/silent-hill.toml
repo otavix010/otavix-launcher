@@ -6,6 +6,11 @@ title = "Silent Hill"
 subtitle = { pt = "Port nativo do PlayStation 1 · recompilação estática", en = "Native PlayStation 1 port · static recompilation", es = "Port nativo de PlayStation 1 · recompilación estática" }
 exe = "build-release/SilentHill.exe"
 workdir = "exe"
+# on Linux/SteamOS: the generator (scripts/linux/gerar.sh) wrote jogar.sh, which opens the native build; run through bash, never directly
+exe_linux = ["jogar.sh"]
+wrap_linux = ["bash"]
+args_linux = []
+env_linux = {}
 port_file = "gerar.ps1"
 # the runtime writes only to its console: the launcher keeps it there, new each session (lines such as the gcc tier
 # in use and an overlay autocompile that failed, which reports need)
@@ -83,8 +88,14 @@ done = "out/gerar/5_jogar.ok"
 marks = "out/gerar"
 command = ["%SystemRoot%/System32/WindowsPowerShell/v1.0/powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "{dir}/gerar.ps1", "-Disco", "{disco}"]
 redo = ["-RefazerDe", "3"]  # new code of the port: the translation and the build again, not the tools nor the disc
+# on Linux the generator is scripts/linux/gerar.sh (run through bash); it marks its steps in out/gerar_linux (the last, 5_jogar.ok). The disc is the same SLES-01514
+command_linux = ["bash", "{dir}/scripts/linux/gerar.sh", "--disco", "{disco}"]
+redo_linux = ["--de", "3_traduzir"]
+done_linux = "out/gerar_linux/5_jogar.ok"
+marks_linux = "out/gerar_linux"
+skip_prereqs_linux = true
 version = { pt = "Silent Hill europeu (SLES-01514), a imagem do disco do PlayStation (.cue com o .bin, ou .chd)", en = "Silent Hill, European (SLES-01514): the PlayStation disc's image (.cue with its .bin, or .chd)", es = "Silent Hill europeo (SLES-01514): la imagen del disco de PlayStation (.cue con su .bin, o .chd)" }
-time = { pt = "Leva de 2 a 10 minutos, conforme o processador, e só uma vez. Baixa o PSXRecomp e um compilador próprio.", en = "It takes 2 to 10 minutes depending on the processor, and only once. It downloads PSXRecomp and a compiler of its own.", es = "Tarda de 2 a 10 minutos según el procesador, y solo una vez. Descarga PSXRecomp y un compilador propio." }
+time = { pt = "Leva de 2 a 10 minutos, conforme o processador, e só uma vez. Baixa o PSXRecomp e um compilador próprio. No Linux/SteamOS não precisa instalar nada: a primeira vez baixa o compilador do PSXRecomp (uns 830 MB, ~2,5 GB em disco, reaproveitados) e leva cerca de 2 minutos, mais o download. Nesta versão (beta) as fases do jogo rodam no interpretador, e podem ficar mais lentas que no Windows.", en = "It takes 2 to 10 minutes depending on the processor, and only once. It downloads PSXRecomp and a compiler of its own. On Linux/SteamOS nothing needs installing: the first time it downloads the PSXRecomp compiler (about 830 MB, ~2.5 GB on disk, shared) and takes around 2 minutes plus the download. In this version (beta) the game's stages run in the interpreter, so they may be slower than on Windows.", es = "Tarda de 2 a 10 minutos según el procesador, y solo una vez. Descarga PSXRecomp y un compilador propio. En Linux/SteamOS no hace falta instalar nada: la primera vez descarga el compilador de PSXRecomp (unos 830 MB, ~2,5 GB en disco, compartidos) y tarda unos 2 minutos, más la descarga. En esta versión (beta) las fases del juego se ejecutan en el intérprete, por lo que pueden ir más lentas que en Windows." }
 
 [[install.prereqs]]
 name = "Python 3"

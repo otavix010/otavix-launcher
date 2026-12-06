@@ -2608,12 +2608,15 @@ int PickedPortPlace(const Game& gm, const std::string& picked) {
     if (ec || d.empty()) return 0;
     auto low = [](fs::path x) {
         std::wstring s = x.make_preferred().wstring();
-        while (s.size() > 3 && s.back() == L'\\') s.pop_back();
+        // the separator of the system ('\\' on Windows, '/' on Linux): a fixed '\\' only caught the exact folder on Linux
+        const wchar_t sep = wchar_t(fs::path::preferred_separator);
+        while (s.size() > 3 && s.back() == sep) s.pop_back();
         for (wchar_t& c : s) c = wchar_t(towlower(c));
         return s;
     };
+    const wchar_t sep = wchar_t(fs::path::preferred_separator);
     const std::wstring ps = low(p), ds = low(d);
-    if (ps == ds || (ps.size() > ds.size() && ps.compare(0, ds.size(), ds) == 0 && ps[ds.size()] == L'\\')) return 1;
+    if (ps == ds || (ps.size() > ds.size() && ps.compare(0, ds.size(), ds) == 0 && ps[ds.size()] == sep)) return 1;
     return ps == low(d.parent_path()) ? 2 : 0;
 }
 
