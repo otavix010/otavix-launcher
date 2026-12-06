@@ -4,8 +4,8 @@
 [game]
 title = "10.000 Bullets"
 subtitle = { pt = "Port nativo do PlayStation 2 · recompilação estática", en = "Native PlayStation 2 port · static recompilation", es = "Port nativo de PlayStation 2 · recompilación estática" }
-status = "wip"
-status_text = { pt = "Em desenvolvimento", en = "In development", es = "En desarrollo" }
+status = "beta"
+status_text = { pt = "Beta", en = "Beta", es = "Beta" }
 exe = "bin/10000bullets.exe"
 workdir = "trabalho/disc"  # as jogar.cmd: the game opens its files from the disc's folder
 port_file = "gerar.ps1"
