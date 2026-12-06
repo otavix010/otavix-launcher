@@ -153,9 +153,12 @@ platforms = { windows = "ok", linux = "beta" }
 [[games]]
 id = "army-of-two"
 library = "x360"
-path = "ports/army-of-two"
+# made on each PC from the port's code (gerar.ps1); beta: made and played, the campaign not played to the end; the repository stays private on GitHub, the server serves its code
+path = "%SystemDrive%/OtavixPorts/army-of-two"
 profile = "perfis/army-of-two.toml"
-platforms = { windows = "wip", linux = "soon" }
+repo = "otavix010/army-of-two-pc"
+branch = "main"
+platforms = { windows = "beta", linux = "beta" }
 
 [[games]]
 id = "army-of-two-40th-day"

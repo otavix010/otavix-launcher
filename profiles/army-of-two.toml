@@ -1,14 +1,127 @@
-# Army of Two (Xbox 360) port: listed in the hub while it is made.
+# Army of Two (Xbox 360) port: made on the player's PC. The launcher downloads the port's code, the player points at
+# their .iso, and the port's generator (gerar.ps1) fetches the tools (the ReXGlue SDK and a portable Clang), reads the
+# game's executable from the .iso, translates its PowerPC code to C++ and compiles it there. The game then reads the
+# .iso in place. Option keys are the port's own (armyoftwo.toml beside it, here opcoes.toml at the port's root).
 [game]
 title = "Army of Two"
 subtitle = { pt = "Port nativo do Xbox 360 · recompilação estática", en = "Native Xbox 360 port · static recompilation", es = "Port nativo de Xbox 360 · recompilación estática" }
-status = "wip"
-status_text = { pt = "Em desenvolvimento", en = "In development", es = "En desarrollo" }
-exe = "army-of-two.exe"
-accent = [90, 140, 70]
-legal = { pt = "O port lê a sua própria cópia do jogo. Army of Two é marca de Electronic Arts; este projeto não tem relação com ela.", en = "The port reads your own copy of the game. Army of Two is a trademark of Electronic Arts; this project is not affiliated with it.", es = "El port lee tu propia copia del juego. Army of Two es marca de Electronic Arts; este proyecto no tiene relación con ella." }
+status = "beta"
+status_text = { pt = "Beta", en = "Beta", es = "Beta" }
+exe = "out/build/win-amd64-release/armyoftwo.exe"
+workdir = "exe"
+port_file = "gerar.ps1"
+game_file = "assets/default.xex"
+settings = "opcoes.toml"
+args = ["--game_data_root", "{dir}/assets", "--iso", "{iso}", "--user_data_root", "{dir}/saves", "--cache_root", "{dir}/cache"]
+env = { PORT_OPCOES = "{dir}/opcoes.toml" }
+# on Linux/SteamOS: the generator (scripts/linux/gerar.sh) wrote jogar.sh, which opens the same .exe through Proton (D3D12 by vkd3d-proton); run through bash, never directly,
+# and it sets the game paths and PORT_OPCOES itself, so the Windows args and env are not handed over
+exe_linux = ["jogar.sh"]
+wrap_linux = ["bash"]
+args_linux = []
+env_linux = {}
+logs = "out"
+# a report carries the crash log the port writes beside its exe (code, address and stack as module+offset;
+# it keeps every session's crashes, so the one that made the player report is in it) and the runtime's log of
+# the newest session (logs/<exe>_NNN.log, flushed line by line; the runtime writes nothing to the console), and
+# the generator's check of the whole disc image against the copy the port was tested with (out/gerar/iso_conferida.txt)
+report_files = ["out/build/win-amd64-release/falha.log", "out/build/win-amd64-release/logs/*.log", "out/gerar/iso_conferida.txt"]
+report_files_linux = ["out/build/linux-win64/falha.log", "out/build/linux-win64/logs/*.log", "out/gerar_linux/iso_conferida.txt", "out/gerar_linux/gerar.log", "out/jogo.log"]
+saves = ["saves"]
+accent = [120, 110, 60]
+legal = { pt = "O port lê a sua própria cópia do jogo: nada do jogo vem com ele, o código é gerado no seu PC. Army of Two é marca da Electronic Arts; este projeto não tem relação com ela nem com a Microsoft.", en = "The port reads your own copy of the game: none of the game ships with it, the code is made on your PC. Army of Two is a trademark of Electronic Arts; this project is not affiliated with Electronic Arts or Microsoft.", es = "El port lee tu propia copia del juego: nada del juego viene con él, el código se genera en tu PC. Army of Two es marca de Electronic Arts; este proyecto no tiene relación con ella ni con Microsoft." }
 
-# pictures in arte/army-of-two when there are (capa, the library card; fundo, the page), else the store's public ones
+[[pages]]
+id = "video"
+advanced = true
+label = { pt = "Vídeo", en = "Video", es = "Vídeo" }
+
+[[pages]]
+id = "graphics"
+advanced = true
+label = { pt = "Gráficos", en = "Graphics", es = "Gráficos" }
+
+[[pages]]
+id = "audio"
+advanced = true
+label = { pt = "Áudio", en = "Audio", es = "Audio" }
+
+[[pages]]
+id = "controls"
+advanced = true
+label = { pt = "Controles", en = "Controls", es = "Controles" }
+
+[[pages]]
+id = "game"
+advanced = true
+label = { pt = "Jogo", en = "Game", es = "Juego" }
+
+# what the port takes for a key its options file lacks
+[defaults]
+fullscreen = true
+fps = 30
+resolution_scale = 2
+filtro = "fsr"
+nitidez = 70
+swap_post_effect = "none"
+anisotropic_override = 5
+alvos = "auto"
+mostrar_fps = false
+volume = 100
+vibration = true
+zona_morta_esquerda = 0
+zona_morta_direita = 0
+user_language = 1
+
+# made on this PC by the port's generator, steps marked in out\gerar
+[install]
+kind = "build"
+done = "out/gerar/5_jogar.ok"
+marks = "out/gerar"
+needs = "{iso}"  # the game reads the player's .iso in place: missing, it was moved or deleted (picked again, in seconds)
+command = ["%SystemRoot%/System32/WindowsPowerShell/v1.0/powershell.exe", "-NoProfile", "-ExecutionPolicy", "Bypass", "-File", "{dir}/gerar.ps1", "-Iso", "{iso}"]
+redo = ["-RefazerDe", "3"]  # new code of the port: the translation and the build again, not the tools nor the .iso
+# on Linux the generator is scripts/linux/gerar.sh (run through bash); it checks the tools itself ("[gerar] ERRO: ...") and marks its steps in out/gerar_linux (the last, 5_jogar.ok)
+command_linux = ["bash", "{dir}/scripts/linux/gerar.sh", "--iso", "{iso}"]
+redo_linux = ["--de", "3_traducao"]
+done_linux = "out/gerar_linux/5_jogar.ok"
+marks_linux = "out/gerar_linux"
+skip_prereqs_linux = true
+version = { pt = "Army of Two (Europe), a imagem .iso do disco do Xbox 360", en = "Army of Two (Europe), the Xbox 360 disc's .iso image", es = "Army of Two (Europe), la imagen .iso del disco de Xbox 360" }
+time = { pt = "Leva de 5 a 30 minutos, conforme o processador, e só uma vez. No Windows, baixa uns 330 MB de ferramentas e precisa de uns 6 GB livres. No Linux, a primeira vez baixa uns 3 GB de ferramentas (servem para todos os ports de Xbox 360), precisa de uns 16 GB livres e de um Proton instalado na Steam (Proton Experimental ou GE-Proton).", en = "It takes 5 to 30 minutes depending on the processor, and only once. On Windows it downloads about 330 MB of tools and needs about 6 GB free. On Linux, the first time it downloads about 3 GB of tools (shared by all the Xbox 360 ports), needs about 16 GB free and a Proton installed in Steam (Proton Experimental or GE-Proton).", es = "Tarda de 5 a 30 minutos según el procesador, y solo una vez. En Windows descarga unos 330 MB de herramientas y necesita unos 6 GB libres. En Linux, la primera vez descarga unos 3 GB de herramientas (sirven para todos los ports de Xbox 360), necesita unos 16 GB libres y un Proton instalado en Steam (Proton Experimental o GE-Proton)." }
+
+[[install.prereqs]]
+name = "Visual Studio Build Tools (C++ e CMake)"
+check = "\"%ProgramFiles(x86)%\\Microsoft Visual Studio\\Installer\\vswhere.exe\" -latest -products * -requires Microsoft.VisualStudio.Component.VC.Tools.x86.x64 Microsoft.VisualStudio.Component.VC.CMake.Project -property installationPath"
+output = true
+install = "(where winget >nul 2>&1 && winget install -e --id Microsoft.VisualStudio.2022.BuildTools --accept-package-agreements --accept-source-agreements --override \"--passive --wait --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.CMake.Project --includeRecommended\") || (echo Sem o winget: baixando o instalador oficial da Microsoft... && curl -L --fail -o \"%TEMP%\\vs_BuildTools.exe\" https://aka.ms/vs/17/release/vs_BuildTools.exe && \"%TEMP%\\vs_BuildTools.exe\" --passive --wait --add Microsoft.VisualStudio.Workload.VCTools --add Microsoft.VisualStudio.Component.VC.CMake.Project --includeRecommended)"
+help = { pt = "Compila o jogo (uns 5 GB). Se o Build Tools já estiver instalado sem o CMake: abra o Visual Studio Installer, clique em Modificar e marque \"C++ CMake tools for Windows\".", en = "It compiles the game (about 5 GB). If Build Tools is installed without CMake: open the Visual Studio Installer, click Modify and tick \"C++ CMake tools for Windows\".", es = "Compila el juego (unos 5 GB). Si Build Tools ya está instalado sin CMake: abre el Visual Studio Installer, haz clic en Modificar y marca \"C++ CMake tools for Windows\"." }
+
+[[install.inputs]]
+key = "iso"
+pick = "both"
+filters = ["7z", "zip", "rar", "iso"]
+unpack = "*.iso"
+label = { pt = "A imagem do disco (.iso, ou o .7z/.zip/.rar baixado)", en = "The disc image (.iso, or the downloaded .7z/.zip/.rar)", es = "La imagen del disco (.iso, o el .7z/.zip/.rar descargado)" }
+help = { pt = "O port lê a .iso direto, não copia os 8 GB: deixe o arquivo onde está. Um arquivo .7z, .zip ou .rar com a .iso dentro (ou a pasta onde ele está) também serve: o launcher extrai a .iso na pasta do port antes de gerar. O jogo já extraído do disco também serve: escolha a pasta dele (a que tem o default.xex).", en = "The port reads the .iso in place, it does not copy the 8 GB: leave the file where it is. A .7z, .zip or .rar holding the .iso (or the folder it is in) works too: the launcher unpacks the .iso into the port's folder before making the game. The game already unpacked from its disc works too: pick its folder (the one with default.xex).", es = "El port lee la .iso directamente, no copia los 8 GB: deja el archivo donde está. Un archivo .7z, .zip o .rar con la .iso dentro (o la carpeta donde está) también sirve: el launcher extrae la .iso en la carpeta del port antes de generar. El juego ya extraído del disco también sirve: elige su carpeta (la que tiene el default.xex)." }
+
+[[install.steps]]
+id = "1_ferramentas"
+label = { pt = "ferramentas", en = "tools", es = "herramientas" }
+[[install.steps]]
+id = "2_jogo"
+label = { pt = "executável do jogo", en = "the game's executable", es = "ejecutable del juego" }
+[[install.steps]]
+id = "3_traducao"
+label = { pt = "tradução do código", en = "translating the code", es = "traducción del código" }
+[[install.steps]]
+id = "4_compilar"
+label = { pt = "compilando", en = "compiling", es = "compilando" }
+[[install.steps]]
+id = "5_jogar"
+label = { pt = "pronto para jogar", en = "ready to play", es = "listo para jugar" }
+
+# pictures in arte/army-of-two: capa (the library card) and fundo, fundo1-4 (the page's background)
 [art]
 kind = "image"
 folder = "../arte/army-of-two"
@@ -16,13 +129,316 @@ include = ["capa.png", "capa.jpg", "fundo.png", "fundo.jpg", "fundo1.png", "fund
 card_only = 1
 seconds = 12
 trim = false
+# public pictures (a store's box and background), until the player's copy gives its own
 web = [
   "http://download.xbox.com/content/images/66acd000-77fe-1000-9115-d8024541084c/1033/boxartlg.jpg",
   "http://download.xbox.com/content/images/66acd000-77fe-1000-9115-d8024541084c/1033/background.jpg",
 ]
 
 [icon]
-# the window's and the desktop shortcut's: the game's own icon, which the port's generator writes from the player's
-# copy (generated/default/icone.png); before the game is made, its tile in the Xbox 360 store
-files = ["{dir}/generated/default/icone.png"]
+# the window's and the desktop shortcut's: the game's tile in the Xbox 360 store
 web = ["http://download.xbox.com/content/images/66acd000-77fe-1000-9115-d8024541084c/1033/tile.png"]
+
+# the shaders the community met: the game's shareable cache (<title id>.xsh and .rtv/.rov.d3d12.xpso) is sent when it
+# grows and, before playing, joined with the pack of the port repo's "shaders" release (only into a file whose header
+# is the same, the game closed)
+[shaders]
+kind = "xenia"
+folder = "cache/shaders/shareable"
+files = ["*.xsh", "*.xpso"]
+
+# ------------------------------------------------------------------------------------------------ video
+
+[[options]]
+page = "video"
+key = "fullscreen"
+type = "toggle"
+default = true
+label = { pt = "Tela cheia", en = "Fullscreen", es = "Pantalla completa" }
+help = { pt = "Tela cheia sem bordas. Desligado, o jogo abre numa janela que pode ser redimensionada.", en = "Borderless fullscreen. Off, the game opens in a resizable window.", es = "Pantalla completa sin bordes. Desactivado, el juego se abre en una ventana que se puede redimensionar." }
+
+[[options]]
+page = "video"
+key = "monitor"
+type = "choice"
+default = 0
+label = { pt = "Monitor", en = "Monitor", es = "Monitor" }
+help = { pt = "Em qual monitor o jogo abre.", en = "Which monitor the game opens on.", es = "En qué monitor se abre el juego." }
+choices = [
+  { value = 0, label = { pt = "Padrão", en = "Default", es = "Predeterminado" } },
+  { value = 1, label = { pt = "Principal", en = "Primary", es = "Principal" } },
+  { value = 2, label = { pt = "Segundo", en = "Second", es = "Segundo" } },
+  { value = 3, label = { pt = "Terceiro", en = "Third", es = "Tercero" } },
+]
+
+[[options]]
+page = "video"
+key = "fps"
+type = "choice"
+default = 30
+label = { pt = "Taxa de quadros", en = "Frame rate", es = "Tasa de fotogramas" }
+help = { pt = "O jogo original roda a 30 fps. Por enquanto este port fica em 30: os 60 fps vêm numa próxima versão, depois de conferidos.", en = "The original game runs at 30 fps. For now this port stays at 30: 60 fps comes in a later version, once it has been checked.", es = "El juego original va a 30 fps. Por ahora este port se queda en 30: los 60 fps llegarán en una próxima versión, una vez comprobados." }
+choices = [
+  { value = 30, label = { pt = "30 fps (original)", en = "30 fps (original)", es = "30 fps (original)" } },
+]
+
+[[options]]
+page = "video"
+key = "d3d12_allow_variable_refresh_rate_and_tearing"
+type = "toggle"
+# off by default (27/10: black screens on 120-180 Hz monitors in the GoW with it on); the player turns it on
+default = false
+label = { pt = "VRR (G-SYNC / FreeSync)", en = "VRR (G-SYNC / FreeSync)", es = "VRR (G-SYNC / FreeSync)" }
+help = { pt = "Ligado, cada quadro vai para a tela assim que fica pronto: num monitor com G-SYNC ou FreeSync, uma queda de fps passa suave, sem engasgo. Num monitor sem VRR a imagem pode rasgar (tearing) em movimento; aí desligue, e o jogo espera a tela (vsync).", en = "On, each frame goes to the screen as soon as it is ready: on a G-SYNC or FreeSync monitor, a drop in fps stays smooth, without stutter. On a monitor without VRR the picture may tear in motion; then turn it off, and the game waits for the screen (vsync).", es = "Activado, cada fotograma va a la pantalla en cuanto está listo: en un monitor con G-SYNC o FreeSync, una caída de fps se ve suave, sin tirones. En un monitor sin VRR la imagen puede cortarse (tearing) en movimiento; entonces desactívalo y el juego espera a la pantalla (vsync)." }
+
+[[options]]
+page = "video"
+key = "mostrar_fps"
+type = "toggle"
+default = false
+label = { pt = "Mostrar fps", en = "Show fps", es = "Mostrar fps" }
+help = { pt = "A taxa de quadros do jogo no canto da tela.", en = "The game's frame rate in a corner of the screen.", es = "La tasa de fotogramas del juego en una esquina de la pantalla." }
+
+# ------------------------------------------------------------------------------------------------ graphics
+
+[[options]]
+page = "graphics"
+key = "resolution_scale"
+type = "choice"
+default = 2
+label = { pt = "Resolução interna", en = "Internal resolution", es = "Resolución interna" }
+help = { pt = "O Xbox 360 desenha o jogo em 720p. Aqui ele pode desenhar em 2x ou 3x isso: a imagem fica bem mais nítida e pede mais da placa de vídeo. Não existe 1080p interno (só múltiplos de 720p); num monitor 1080p, 720p é ampliado para 1080p pelo filtro da tela e 1440p é reduzido para 1080p (supersampling, mais nítido).", en = "The Xbox 360 draws the game at 720p. Here it can draw at 2x or 3x that: a much sharper picture that asks more of the graphics card. There is no internal 1080p (only multiples of 720p); on a 1080p monitor, 720p is scaled up to 1080p by the screen filter and 1440p is brought down to 1080p (supersampling, sharper).", es = "La Xbox 360 dibuja el juego a 720p. Aquí puede dibujarlo a 2x o 3x eso: la imagen queda mucho más nítida y exige más a la tarjeta gráfica. No existe 1080p interno (solo múltiplos de 720p); en un monitor 1080p, 720p se amplía a 1080p con el filtro de pantalla y 1440p se reduce a 1080p (supersampling, más nítido)." }
+choices = [
+  { value = 1, label = "720p (Xbox 360)" },
+  { value = 2, label = "1440p (2x)" },
+  { value = 3, label = "4K (3x)" },
+]
+
+[[options]]
+page = "graphics"
+key = "filtro"
+type = "choice"
+default = "fsr"
+label = { pt = "Ampliação para a tela", en = "Scaling to the screen", es = "Escalado a la pantalla" }
+help = { pt = "Como a imagem chega à resolução do monitor. FSR 1 (AMD) amplia com bordas nítidas; CAS (AMD) só dá nitidez; FSR 3 usa os quadros anteriores, com movimento estimado (os jogos do Xbox 360 não fornecem o real), e pode deixar rastros: experimental; bilinear é a ampliação simples. DLSS e XeSS precisam do movimento real.", en = "How the picture reaches the monitor's resolution. FSR 1 (AMD) upscales with crisp edges; CAS (AMD) only sharpens; FSR 3 uses the previous frames with estimated motion (Xbox 360 games don't give the real one) and may leave trails: experimental; bilinear is the plain upscale. DLSS and XeSS need the real motion.", es = "Cómo llega la imagen a la resolución del monitor. FSR 1 (AMD) amplía con bordes nítidos; CAS (AMD) solo da nitidez; FSR 3 usa los fotogramas anteriores con movimiento estimado (los juegos de Xbox 360 no dan el real) y puede dejar estelas: experimental; bilineal es el escalado simple. DLSS y XeSS necesitan el movimiento real." }
+choices = [
+  { value = "fsr", label = "AMD FidelityFX FSR 1" },
+  { value = "cas", label = "AMD FidelityFX CAS" },
+  { value = "fsr3", label = { pt = "AMD FidelityFX FSR 3 (temporal, experimental)", en = "AMD FidelityFX FSR 3 (temporal, experimental)", es = "AMD FidelityFX FSR 3 (temporal, experimental)" } },
+  { value = "bilinear", label = { pt = "Bilinear", en = "Bilinear", es = "Bilineal" } },
+]
+
+[[options]]
+page = "graphics"
+key = "nitidez"
+type = "slider"
+default = 70
+min = 0
+max = 100
+step = 10
+suffix = "%"
+label = { pt = "Nitidez", en = "Sharpness", es = "Nitidez" }
+help = { pt = "A nitidez do FSR ou do CAS. 0% é a mais suave.", en = "FSR's or CAS's sharpening. 0% is the softest.", es = "La nitidez de FSR o CAS. 0% es la más suave." }
+
+[[options]]
+page = "graphics"
+key = "swap_post_effect"
+type = "choice"
+default = "none"
+label = { pt = "Anti-aliasing (FXAA)", en = "Anti-aliasing (FXAA)", es = "Antialiasing (FXAA)" }
+help = { pt = "Suaviza os serrilhados da imagem final. Com a resolução interna em 2x ou 3x quase não é preciso.", en = "Smooths the final picture's jagged edges. With the internal resolution at 2x or 3x it is hardly needed.", es = "Suaviza los bordes dentados de la imagen final. Con la resolución interna a 2x o 3x casi no hace falta." }
+choices = [
+  { value = "none", label = { pt = "Desligado", en = "Off", es = "Desactivado" } },
+  { value = "fxaa", label = "FXAA" },
+  { value = "fxaa_extreme", label = { pt = "FXAA forte", en = "Strong FXAA", es = "FXAA fuerte" } },
+]
+
+[[options]]
+page = "graphics"
+key = "anisotropic_override"
+type = "choice"
+default = 5
+label = { pt = "Filtro anisotrópico", en = "Anisotropic filtering", es = "Filtro anisotrópico" }
+help = { pt = "Deixa as texturas nítidas vistas de lado (chão, paredes).", en = "Keeps textures sharp seen at an angle (floors, walls).", es = "Mantiene nítidas las texturas vistas de lado (suelo, paredes)." }
+choices = [
+  { value = -1, label = { pt = "Como o jogo pede", en = "As the game asks", es = "Como pide el juego" } },
+  { value = 3, label = "4x" },
+  { value = 4, label = "8x" },
+  { value = 5, label = "16x" },
+]
+
+[[options]]
+page = "graphics"
+key = "alvos"
+type = "choice"
+default = "auto"
+label = { pt = "Render targets", en = "Render targets", es = "Render targets" }
+help = { pt = "Como a memória de vídeo do Xbox 360 (EDRAM) é imitada. A imagem costuma ser a mesma; o que muda é o trabalho da placa de vídeo, e qual caminho pesa menos depende do jogo. Automático usa o que foi medido melhor para este jogo.", en = "How the Xbox 360's video memory (EDRAM) is imitated. The picture is usually the same; what changes is the graphics card's work, and which path is lighter depends on the game. Automatic uses the one measured best for this game.", es = "Cómo se imita la memoria de vídeo de la Xbox 360 (EDRAM). La imagen suele ser la misma; lo que cambia es el trabajo de la tarjeta gráfica, y qué camino pesa menos depende del juego. Automático usa el que se midió mejor para este juego." }
+choices = [
+  { value = "auto", label = { pt = "Automático", en = "Automatic", es = "Automático" } },
+  { value = "rov", label = "ROV" },
+  { value = "rtv", label = "RTV" },
+]
+
+# ------------------------------------------------------------------------------------------------ audio
+
+[[options]]
+page = "audio"
+key = "volume"
+type = "slider"
+default = 100
+min = 0
+max = 100
+step = 5
+suffix = "%"
+label = { pt = "Volume geral", en = "Master volume", es = "Volumen general" }
+help = { pt = "Volume de todo o som do jogo. A música e os efeitos têm volume próprio nas opções do jogo.", en = "Volume of all the game's sound. Music and effects have their own volume in the game's options.", es = "Volumen de todo el sonido del juego. La música y los efectos tienen volumen propio en las opciones del juego." }
+
+# ------------------------------------------------------------------------------------------------ controls
+
+[[options]]
+page = "controls"
+key = "vibration"
+type = "toggle"
+default = true
+label = { pt = "Vibração", en = "Vibration", es = "Vibración" }
+help = { pt = "A vibração do controle, como no Xbox 360.", en = "The controller's rumble, as on the Xbox 360.", es = "La vibración del mando, como en Xbox 360." }
+
+[[options]]
+page = "controls"
+key = "zona_morta_esquerda"
+type = "slider"
+default = 0
+min = 0
+max = 40
+step = 1
+suffix = "%"
+label = { pt = "Zona morta do analógico esquerdo", en = "Left stick dead zone", es = "Zona muerta del stick izquierdo" }
+help = { pt = "Aumente se o personagem anda sozinho com o analógico solto (controle gasto). 0% é o original.", en = "Raise it if the character drifts with the stick released (worn controller). 0% is the original.", es = "Súbela si el personaje se mueve solo con el stick suelto (mando gastado). 0% es el original." }
+
+[[options]]
+page = "controls"
+key = "zona_morta_direita"
+type = "slider"
+default = 0
+min = 0
+max = 40
+step = 1
+suffix = "%"
+label = { pt = "Zona morta do analógico direito", en = "Right stick dead zone", es = "Zona muerta del stick derecho" }
+help = { pt = "Aumente se a câmera se move sozinha com o analógico solto. 0% é o original.", en = "Raise it if the camera moves by itself with the stick released. 0% is the original.", es = "Súbela si la cámara se mueve sola con el stick suelto. 0% es el original." }
+
+# >>> teclado e mouse (gerado por teclas_360.py)
+[[options]]
+page = "controls"
+key = "kbm"
+type = "toggle"
+default = true
+label = { pt = "Teclado e mouse", en = "Keyboard and mouse", es = "Teclado y ratón" }
+help = { pt = "Joga com o teclado e o mouse, junto com o controle ou sem ele.", en = "Play with the keyboard and mouse, with or without a controller.", es = "Juega con el teclado y el ratón, con mando o sin él." }
+
+[[options]]
+page = "controls"
+key = "kbm_mouse"
+type = "toggle"
+default = true
+label = { pt = "Mouse", en = "Mouse", es = "Ratón" }
+help = { pt = "O movimento do mouse é o analógico direito e os botões dele entram no mapa de teclas. O cursor fica preso na janela depois que você usa uma tecla do jogo; Alt+Tab solta.", en = "The mouse's movement is the right stick and its buttons join the key map. The cursor stays in the window once you use one of the game's keys; Alt+Tab lets it go.", es = "El movimiento del ratón es el stick derecho y sus botones entran en el mapa de teclas. El cursor queda atrapado en la ventana cuando usas una tecla del juego; Alt+Tab lo suelta." }
+
+[[options]]
+page = "controls"
+key = "mnk_sensitivity_percent"
+type = "slider"
+default = 100
+min = 5
+max = 200
+step = 5
+suffix = "%"
+label = { pt = "Sensibilidade do mouse", en = "Mouse sensitivity", es = "Sensibilidad del ratón" }
+help = { pt = "Quanto o analógico direito inclina com o movimento do mouse.", en = "How far the right stick tilts with the mouse's movement.", es = "Cuánto se inclina el stick derecho con el movimiento del ratón." }
+
+[[options]]
+page = "controls"
+key = "keybind"
+type = "keys"
+label = { pt = "Teclas", en = "Keys", es = "Teclas" }
+help = { pt = "A tecla (ou botão do mouse) de cada botão do controle do Xbox 360. Clique em Trocar e aperte a tecla nova.", en = "The key (or mouse button) of each button of the Xbox 360 controller. Click Change and press the new key.", es = "La tecla (o botón del ratón) de cada botón del mando de Xbox 360. Haz clic en Cambiar y pulsa la tecla nueva." }
+buttons = [
+  { key = "lstick_up", label = { pt = "Analógico esquerdo ↑ (andar)", en = "Left stick ↑ (move)", es = "Stick izquierdo ↑ (moverse)" }, default = "w" },
+  { key = "lstick_down", label = { pt = "Analógico esquerdo ↓ (andar)", en = "Left stick ↓ (move)", es = "Stick izquierdo ↓ (moverse)" }, default = "s" },
+  { key = "lstick_left", label = { pt = "Analógico esquerdo ← (andar)", en = "Left stick ← (move)", es = "Stick izquierdo ← (moverse)" }, default = "a" },
+  { key = "lstick_right", label = { pt = "Analógico esquerdo → (andar)", en = "Left stick → (move)", es = "Stick izquierdo → (moverse)" }, default = "d" },
+  { key = "a", label = "A", default = "space enter" },
+  { key = "b", label = "B", default = "q backspace" },
+  { key = "x", label = "X", default = "r" },
+  { key = "y", label = { pt = "Y (pular obstáculo)", en = "Y (vault)", es = "Y (saltar obstáculo)" }, default = "e" },
+  { key = "left_shoulder", label = "LB", default = "g" },
+  { key = "right_shoulder", label = "RB", default = "f" },
+  { key = "left_trigger", label = { pt = "LT (mira de precisão)", en = "LT (precision aim)", es = "LT (apuntado de precisión)" }, default = "mouse2" },
+  { key = "right_trigger", label = { pt = "RT (atirar)", en = "RT (shoot)", es = "RT (disparar)" }, default = "mouse1" },
+  { key = "start", label = { pt = "Start (pausa)", en = "Start (pause)", es = "Start (pausa)" }, default = "escape" },
+  { key = "back", label = "Back", default = "tab" },
+  { key = "dpad_up", label = { pt = "Direcional ↑", en = "D-pad ↑", es = "Cruceta ↑" }, default = "up" },
+  { key = "dpad_down", label = { pt = "Direcional ↓", en = "D-pad ↓", es = "Cruceta ↓" }, default = "down" },
+  { key = "dpad_left", label = { pt = "Direcional ←", en = "D-pad ←", es = "Cruceta ←" }, default = "left" },
+  { key = "dpad_right", label = { pt = "Direcional →", en = "D-pad →", es = "Cruceta →" }, default = "right" },
+  { key = "rstick_up", label = { pt = "Analógico direito ↑ (câmera)", en = "Right stick ↑ (camera)", es = "Stick derecho ↑ (cámara)" }, default = "num8" },
+  { key = "rstick_down", label = { pt = "Analógico direito ↓ (câmera)", en = "Right stick ↓ (camera)", es = "Stick derecho ↓ (cámara)" }, default = "num2" },
+  { key = "rstick_left", label = { pt = "Analógico direito ← (câmera)", en = "Right stick ← (camera)", es = "Stick derecho ← (cámara)" }, default = "num4" },
+  { key = "rstick_right", label = { pt = "Analógico direito → (câmera)", en = "Right stick → (camera)", es = "Stick derecho → (cámara)" }, default = "num6" },
+  { key = "lstick_press", label = { pt = "Analógico esquerdo (clique)", en = "Left stick (click)", es = "Stick izquierdo (clic)" }, default = "lshift" },
+  { key = "rstick_press", label = { pt = "Analógico direito (clique)", en = "Right stick (click)", es = "Stick derecho (clic)" }, default = "mouse3 c" },
+]
+# <<< teclado e mouse
+
+# ------------------------------------------------------------------------------------------------ game
+
+[[options]]
+page = "game"
+key = "user_language"
+type = "choice"
+default = 1
+label = { pt = "Idioma", en = "Language", es = "Idioma" }
+help = { pt = "O idioma do console, que o jogo segue nos textos e nas vozes. Este disco tem inglês, francês, alemão, espanhol e italiano.", en = "The console's language, which the game follows for text and voices. This disc has English, French, German, Spanish and Italian.", es = "El idioma de la consola, que el juego sigue en textos y voces. Este disco tiene inglés, francés, alemán, español y italiano." }
+choices = [
+  { value = 1, label = "English" },
+  { value = 4, label = "Français" },
+  { value = 3, label = "Deutsch" },
+  { value = 5, label = "Español" },
+  { value = 6, label = "Italiano" },
+]
+
+# ------------------------------------------------------------------------------------------------ presets
+
+[[presets]]
+label = { pt = "Equilibrado", en = "Balanced", es = "Equilibrado" }
+help = { pt = "Recomendado. 30 fps, resolução interna 1440p, FSR 1 e filtro 16x.", en = "Recommended. 30 fps, 1440p internal resolution, FSR 1 and 16x filtering.", es = "Recomendado. 30 fps, resolución interna 1440p, FSR 1 y filtro 16x." }
+values = { fps = 30, resolution_scale = 2, filtro = "fsr", nitidez = 70, swap_post_effect = "none", anisotropic_override = 5 }
+
+[[presets]]
+label = { pt = "Leve", en = "Light", es = "Ligero" }
+help = { pt = "Para GPUs de entrada e notebooks: 720p do Xbox 360 com FSR 1 e FXAA, 30 fps.", en = "For entry GPUs and laptops: the Xbox 360's 720p with FSR 1 and FXAA, 30 fps.", es = "Para GPUs de entrada y portátiles: los 720p de Xbox 360 con FSR 1 y FXAA, 30 fps." }
+values = { fps = 30, resolution_scale = 1, filtro = "fsr", nitidez = 80, swap_post_effect = "fxaa", anisotropic_override = 3 }
+
+[[presets]]
+label = { pt = "Máximo", en = "Maximum", es = "Máximo" }
+help = { pt = "4K interno, 30 fps e filtro 16x. Para GPUs e processadores fortes.", en = "Internal 4K, 30 fps and 16x filtering. For strong GPUs and processors.", es = "4K interno, 30 fps y filtro 16x. Para GPUs y procesadores potentes." }
+values = { fps = 30, resolution_scale = 3, filtro = "fsr", nitidez = 60, swap_post_effect = "none", anisotropic_override = 5 }
+
+[[presets]]
+label = { pt = "1080p (60 fps)", en = "1080p (60 fps)", es = "1080p (60 fps)" }
+help = { pt = "Para monitor 1080p: 720p do Xbox 360 ampliado para 1080p com FSR 1 e FXAA, 60 fps. Neste jogo o 2x só segura 60 em GPUs fortes.", en = "For a 1080p monitor: the Xbox 360's 720p brought up to 1080p with FSR 1 and FXAA, 60 fps. In this game 2x only holds 60 on strong GPUs.", es = "Para monitor 1080p: los 720p de Xbox 360 ampliados a 1080p con FSR 1 y FXAA, 60 fps. En este juego el 2x solo aguanta 60 en GPUs potentes." }
+values = { fps = 30, resolution_scale = 1, filtro = "fsr", nitidez = 70, swap_post_effect = "fxaa", anisotropic_override = 5 }
+
+[[presets]]
+label = { pt = "4K (60 fps)", en = "4K (60 fps)", es = "4K (60 fps)" }
+help = { pt = "Para monitor 4K: 4K nativo (3x), 60 fps. Cravado numa RTX 5080.", en = "For a 4K monitor: native 4K (3x), 60 fps. Steady on an RTX 5080.", es = "Para monitor 4K: 4K nativo (3x), 60 fps. Constante en una RTX 5080." }
+values = { fps = 30, resolution_scale = 3, filtro = "fsr", nitidez = 70, swap_post_effect = "none", anisotropic_override = 5 }
+
+[[credits]]
+name = "ReXGlue SDK (rexglue)"
+what = { pt = "recompilador estático e runtime do Xbox 360, derivado do Xenia (BSD-3)", en = "Xbox 360 static recompiler and runtime, derived from Xenia (BSD-3)", es = "recompilador estático y runtime de Xbox 360, derivado de Xenia (BSD-3)" }
+
+[[credits]]
+name = "Xenia"
+what = { pt = "emulador de Xbox 360 em que o runtime se baseia (BSD-3)", en = "the Xbox 360 emulator the runtime builds on (BSD-3)", es = "el emulador de Xbox 360 en que se basa el runtime (BSD-3)" }
