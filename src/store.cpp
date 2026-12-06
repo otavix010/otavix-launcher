@@ -19,8 +19,17 @@ toml::table ParseOrEmpty(const fs::path& f) {
     }
 }
 
+// the file's folder can be missing: a port's settings live in a folder its
+// generator makes (Silent Hill: build-release/settings.toml), and a setting
+// changed before generating showed "unsaved changes" for good
+void MakeParent(const fs::path& f) {
+    std::error_code ec;
+    if (f.has_parent_path()) fs::create_directories(f.parent_path(), ec);
+}
+
 bool Write(const fs::path& f, const toml::table& t) {
     // written beside and renamed over: a crash halfway never leaves half a file
+    MakeParent(f);
     fs::path tmp = f;
     tmp += ".tmp";
     {
@@ -69,6 +78,7 @@ void PutPath(toml::table& t, const std::string& path, const Value& v) {
 }
 
 bool WriteText(const fs::path& f, const std::string& text) {
+    MakeParent(f);
     fs::path tmp = f;
     tmp += ".tmp";
     {
