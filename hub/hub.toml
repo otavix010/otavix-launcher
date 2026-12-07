@@ -210,7 +210,7 @@ repo = "otavix010/ghost-rider-pc"
 
 branch = "main"
 
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 
 
