@@ -250,7 +250,7 @@ repo = "otavix010/10000-bullets-pc"
 
 branch = "main"
 
-platforms = { windows = "beta", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 
 
