@@ -177,9 +177,10 @@ key = "fps"
 type = "choice"
 default = 30
 label = { pt = "Taxa de quadros", en = "Frame rate", es = "Tasa de fotogramas" }
-help = { pt = "O jogo original roda a 30 fps. Por enquanto este port fica em 30: os 60 fps vêm numa próxima versão, depois de conferidos.", en = "The original game runs at 30 fps. For now this port stays at 30: 60 fps comes in a later version, once it has been checked.", es = "El juego original va a 30 fps. Por ahora este port se queda en 30: los 60 fps llegarán en una próxima versión, una vez comprobados." }
+help = { pt = "O jogo original roda a 30 fps. A 60 (beta) ele desenha cada quadro de verdade (não são quadros gerados por IA), na mesma velocidade de jogo. Os 60 foram medidos num PC de mesa; num portátil, na resolução padrão, o jogo fica abaixo dos 30.", en = "The original game runs at 30 fps. At 60 (beta) it really draws every frame (no AI-generated frames), at the same game speed. 60 was measured on a desktop PC; on a handheld, at the default resolution, the game stays below 30.", es = "El juego original va a 30 fps. A 60 (beta) dibuja cada fotograma de verdad (no son fotogramas generados por IA), a la misma velocidad de juego. Los 60 se midieron en un PC de sobremesa; en una portátil de mano, con la resolución predeterminada, el juego se queda por debajo de 30." }
 choices = [
   { value = 30, label = { pt = "30 fps (original)", en = "30 fps (original)", es = "30 fps (original)" } },
+  { value = 60, label = { pt = "60 fps (beta)", en = "60 fps (beta)", es = "60 fps (beta)" } },
 ]
 
 [[options]]
