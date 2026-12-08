@@ -281,6 +281,15 @@ choices = [
   { value = "rtv", label = "RTV" },
 ]
 
+[[options]]
+page = "graphics"
+key = "d3d12_dred"
+type = "toggle"
+# off by default (08/12, engine 1.0.11): for players whose game closes with the GPU lost (TDR, reports 1509/1511/1598/1610)
+default = false
+label = { pt = "Diagnóstico da GPU", en = "GPU diagnostics", es = "Diagnóstico de la GPU" }
+help = { pt = "Deixe desligado. Ligue só se o jogo fechar porque a placa de vídeo parou de responder: da próxima vez, o log do jogo grava o que a placa executava naquele momento, para enviar no report. Pode custar um pouco de desempenho.", en = "Leave it off. Turn it on only if the game closes because the graphics card stopped responding: next time, the game's log records what the card was running at that moment, to send in the report. It may cost a little performance.", es = "Déjalo desactivado. Actívalo solo si el juego se cierra porque la tarjeta gráfica dejó de responder: la próxima vez, el registro del juego guarda lo que la tarjeta ejecutaba en ese momento, para enviarlo en el report. Puede costar un poco de rendimiento." }
+
 # ------------------------------------------------------------------------------------------------ audio
 
 [[options]]
