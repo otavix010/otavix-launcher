@@ -4177,8 +4177,14 @@ void HomePage() {
         ImGui::TextUnformatted(Tr(S::LowMemTitle));
         ImGui::PopFont();
         ImGui::Spacing();
+        // the GB with the player's decimal comma (pt, es)
+        char gb[32];
+        std::snprintf(gb, sizeof(gb), "%.1f", double(g.low_commit_mb) / 1024.0);
+        if (g.lang != Lang::En)
+            for (char& c : gb)
+                if (c == '.') c = ',';
         char b[1200];
-        std::snprintf(b, sizeof(b), Tr(S::LowMemText), double(g.low_commit_mb) / 1024.0, double(gm.prof.min_commit_mb) / 1024.0);
+        std::snprintf(b, sizeof(b), Tr(S::LowMemText), gb, double(gm.prof.min_commit_mb) / 1024.0);
         ImGui::TextWrapped("%s", b);
         ImGui::Spacing();
         ImGui::SetItemDefaultFocus();
