@@ -11,6 +11,10 @@ namespace launcher {
 // key (os, cpu, gpu, driver, ram, display), value
 std::vector<std::pair<std::string, std::string>> SystemInfo();
 
+// on Windows, the memory still free to commit (RAM + paging file not yet promised to programs), in MB; -1 elsewhere or
+// unknown. Tests: LAUNCHER_COMMIT_MB=n pretends n MB free
+int64_t FreeCommitMb();
+
 // the newest file in a folder; empty when none
 fs::path NewestFile(const fs::path& folder);
 // a text file's last bytes, from a line's start

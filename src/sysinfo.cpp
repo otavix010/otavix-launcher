@@ -1,6 +1,7 @@
 #include "sysinfo.h"
 
 #include <cstdio>
+#include <cstdlib>
 #include <fstream>
 
 #include <SDL3/SDL.h>
@@ -92,6 +93,11 @@ std::vector<std::pair<std::string, std::string>> SystemInfo() {
         char ram[32];
         std::snprintf(ram, sizeof(ram), "%.0f GB", double(m.ullTotalPhys) / (1024.0 * 1024 * 1024));
         out.push_back({"ram", ram});
+        // RAM + paging file: what programs may still commit, of the limit (report 1630: a game that commits ~8.5 GB at once)
+        char commit[64];
+        std::snprintf(commit, sizeof(commit), "%.1f GB livres de %.1f GB", double(m.ullAvailPageFile) / (1024.0 * 1024 * 1024),
+                      double(m.ullTotalPageFile) / (1024.0 * 1024 * 1024));
+        out.push_back({"commit", commit});
     }
 #else
     out.push_back({"os", SDL_GetPlatform()});
@@ -103,6 +109,16 @@ std::vector<std::pair<std::string, std::string>> SystemInfo() {
         out.push_back({"display", s});
     }
     return out;
+}
+
+int64_t FreeCommitMb() {
+    if (const char* t = SDL_getenv("LAUNCHER_COMMIT_MB")) return std::atoll(t);
+#ifdef _WIN32
+    MEMORYSTATUSEX m{};
+    m.dwLength = sizeof(m);
+    if (GlobalMemoryStatusEx(&m)) return int64_t(m.ullAvailPageFile >> 20);
+#endif
+    return -1;
 }
 
 fs::path NewestFile(const fs::path& folder) {

@@ -47,6 +47,7 @@ enum class S {
     LauncherReportTitle, LauncherReportHelp,
     SuggestTitle, SuggestIntro, SuggestAbout, SuggestLauncher, SuggestText, SuggestSent, SuggestMine,
     OnlyWindows,
+    LowMemTitle, LowMemText, LowMemPlayAnyway, CrashNoCommit,
     Count
 };
 

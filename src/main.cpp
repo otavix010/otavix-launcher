@@ -3,6 +3,7 @@
 // launcher's own state. Mouse, keyboard and controller all work.
 #include <algorithm>
 #include <atomic>
+#include <chrono>
 #include <climits>
 #include <cmath>
 #include <cstdio>
@@ -117,6 +118,9 @@ struct Game {
     int page = 0, tab = 0;
     int last_exit = INT_MIN;
     int exit_no_memory = -1;  // -1: not looked at yet; the game's log says the memory ran out (looked at once per exit)
+    int exit_no_commit = -1;  // -1: not looked at yet; Windows lacked the memory the game commits at start (report 1630)
+    bool low_commit = false;  // the last launch had less memory free to commit than the profile's min_commit_mb
+    fs::file_time_type launched_at{};  // when the game was last opened (a log written before is from another session)
     double last_minutes = 0;
 
     // ok, beta (playable, in development), wip or soon on that system; a port that names no system is playable here only
@@ -194,6 +198,7 @@ struct App {
     Uint64 started = 0;
     // a game waiting for the shaders in the background: it opens as soon as they are done (a minute at most)
     int launch_wait = -1;
+    int64_t low_commit_mb = -1;  // the memory free to commit when Play asked (report 1630), for the question's text
     Uint64 launch_wait_since = 0;
     // a short message at the bottom
     std::string toast;
@@ -774,6 +779,14 @@ void WriteOptionsFile(Game& gm) {
     if (std::ofstream out(f, std::ios::binary | std::ios::trunc); out) out << text;
 }
 
+// report 1630: a game that commits a lot of memory at start (inFAMOUS: ~8.5 GB at once) closes at once when Windows lacks
+// it. The memory free to commit (MB) when that is less than the profile's min_commit_mb; -1 when enough, not asked or unknown
+int64_t LowCommitMb(const Game& gm) {
+    if (gm.prof.min_commit_mb <= 0) return -1;
+    const int64_t free_mb = FreeCommitMb();
+    return free_mb >= 0 && free_mb < gm.prof.min_commit_mb ? free_mb : -1;
+}
+
 void Launch(int index, bool shaders_done = false) {
     if (g.proc) return;
     int waiting = g.launch_wait;
@@ -854,6 +867,9 @@ void Launch(int index, bool shaders_done = false) {
         }
     }
     g.music.Stop();
+    // before the game exists: once it runs, what it commits is no longer free (report 1630)
+    gm.low_commit = LowCommitMb(gm) >= 0;
+    gm.launched_at = fs::file_time_type::clock::now() - std::chrono::seconds(2);
     g.proc = SDL_CreateProcessWithProperties(props);
     SDL_DestroyProperties(props);
     SDL_DestroyEnvironment(env);
@@ -1011,6 +1027,7 @@ void PollGame() {
         Game& gm = *g.games[size_t(g.proc_game)];
         gm.last_exit = code;
         gm.exit_no_memory = -1;
+        gm.exit_no_commit = -1;
         gm.last_minutes = double(SDL_GetTicks() - g.started) / 60000.0;
         gm.backups_stale = true;
         RecordSession(gm);
@@ -2560,6 +2577,25 @@ void CrashCard(Game& gm) {
     if (gm.exit_no_memory < 0)
         gm.exit_no_memory = FileTail(GameLog(gm), 64 * 1024).find("[memória] SEM MEMÓRIA") != std::string::npos;
     if (gm.exit_no_memory > 0) ImGui::TextWrapped("%s", Tr(S::CrashNoMemory));
+    // report 1630: launched with less memory free than the game commits at start, or the emulator stopped where it takes
+    // the console's memory (shadPS4: an assertion in address_space.cpp; Windows' own words are in the player's language).
+    // Only the logs written in this session, and only the emulator's own lines: the inFAMOUS entry's entrada.txt keeps the
+    // past sessions, with the shad_log's error lines copied as "    log: ..."
+    if (gm.exit_no_commit < 0) {
+        bool said = false;
+        std::error_code ec;
+        for (const std::string& f : gm.prof.report_files) {
+            if (said || g.here != Platform::Windows || f.find('*') != std::string::npos) continue;
+            const fs::path p = gm.entry.dir / FromU8(f);
+            if (!fs::is_regular_file(p, ec) || fs::last_write_time(p, ec) < gm.launched_at || ec) continue;
+            std::istringstream lines(FileTail(p, 64 * 1024));
+            for (std::string l; !said && std::getline(lines, l);)
+                said = l.rfind("    log:", 0) != 0 && l.find("address_space.cpp") != std::string::npos &&
+                       l.find("Assertion Failed") != std::string::npos;
+        }
+        gm.exit_no_commit = gm.low_commit || said;
+    }
+    if (gm.exit_no_commit > 0 && gm.exit_no_memory <= 0) ImGui::TextWrapped("%s", Tr(S::CrashNoCommit));
     ImGui::Spacing();
     std::snprintf(b, sizeof(b), "O jogo fechou com erro (código %s) depois de %.0f minutos.", ExitText(gm.last_exit).c_str(),
                   gm.last_minutes);
@@ -4099,6 +4135,7 @@ void HomePage() {
     if (press) test_press = false;
     if (ImGui::Button(label, ImVec2(std::min(ImGui::GetContentRegionAvail().x, 420 * g.scale), 84 * g.scale)) || press) {
         if (stale) ImGui::OpenPopup("stale_build");
+        else if ((g.low_commit_mb = LowCommitMb(gm)) >= 0) ImGui::OpenPopup("low_memory");
         else Launch(g.cur);
     }
     ImGui::EndDisabled();
@@ -4130,6 +4167,28 @@ void HomePage() {
         ImGui::SameLine();
         if (ImGui::Button(Tr(S::Cancel)) || ImGui::IsKeyPressed(ImGuiKey_Escape) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight))
             ImGui::CloseCurrentPopup();
+        ImGui::EndPopup();
+    }
+    // report 1630: less memory free than the game commits at start; Play anyway or not (Esc / B closes)
+    ImGui::SetNextWindowPos(ImGui::GetMainViewport()->GetCenter(), ImGuiCond_Always, ImVec2(0.5f, 0.5f));
+    ImGui::SetNextWindowSize(ImVec2(std::min(ImGui::GetMainViewport()->Size.x - 40 * g.scale, 720 * g.scale), 0));
+    if (ImGui::BeginPopupModal("low_memory", nullptr, ImGuiWindowFlags_NoTitleBar | ImGuiWindowFlags_NoMove)) {
+        ImGui::PushFont(g.bold, 24);
+        ImGui::TextUnformatted(Tr(S::LowMemTitle));
+        ImGui::PopFont();
+        ImGui::Spacing();
+        char b[1200];
+        std::snprintf(b, sizeof(b), Tr(S::LowMemText), double(g.low_commit_mb) / 1024.0, double(gm.prof.min_commit_mb) / 1024.0);
+        ImGui::TextWrapped("%s", b);
+        ImGui::Spacing();
+        ImGui::SetItemDefaultFocus();
+        if (ImGui::Button(Tr(S::Cancel)) || ImGui::IsKeyPressed(ImGuiKey_Escape) || ImGui::IsKeyPressed(ImGuiKey_GamepadFaceRight))
+            ImGui::CloseCurrentPopup();
+        ImGui::SameLine();
+        if (ImGui::Button(Tr(S::LowMemPlayAnyway))) {
+            ImGui::CloseCurrentPopup();
+            Launch(g.cur);
+        }
         ImGui::EndPopup();
     }
     if (playing) ImGui::TextDisabled("%s", Tr(S::Running));

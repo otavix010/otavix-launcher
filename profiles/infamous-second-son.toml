@@ -7,6 +7,9 @@ title = "inFAMOUS Second Son"
 subtitle = { pt = "Port para PC · emulador shadPS4 otimizado para o jogo", en = "PC port · shadPS4 emulator tuned for the game", es = "Port para PC · emulador shadPS4 optimizado para el juego" }
 exe = ["shadPS4.exe", "jogar.sh"]  # Windows, then Linux / SteamOS
 logs = "user/log"
+# Windows: the emulator commits the console's whole memory at start (7936 + 512 MB, address_space.cpp); with less than ~10 GB
+# free to commit (RAM + paging file) it closes at once (report 1630), so Play asks first
+min_commit_mb = 10240
 # the report carries the emulator's own logs too: the newest file of user/log is Streamline's sl.log (report 392 came with only that)
 report_files = ["user/log/shad_log.txt", "user/log/shadps4.log", "user/log/sl.log", "user/log/entrada.txt", "user/log/crash.txt"]
 saves = ["user/home/1000/savedata/CUSA00004"]
