@@ -500,6 +500,11 @@ constexpr Row kRows[] = {
     {"Causa provável: faltou memória livre no Windows (RAM + arquivo de paginação) quando o jogo reservou a memória do console, ao abrir. Feche outros programas, deixe o arquivo de paginação gerenciado pelo sistema (ou com pelo menos 16384 MB), reinicie o PC e tente de novo.",
      "Likely cause: Windows ran out of free memory (RAM + paging file) when the game reserved the console's memory at start. Close other programs, let the system manage the paging file (or give it at least 16384 MB), restart the PC and try again.",
      "Causa probable: a Windows le faltó memoria libre (RAM + archivo de paginación) cuando el juego reservó la memoria de la consola al abrir. Cierra otros programas, deja que el sistema administre el archivo de paginación (o dale al menos 16384 MB), reinicia el PC e inténtalo de nuevo."},
+    // the graphics card ran out of video memory (ErrorOutOfDeviceMemory in the game's log); a lower resolution does not help
+    // the inFAMOUS emulator (its ~2.4-3 GB of the console's memory stay in VRAM), closing other programs that use the card can
+    {"Causa provável: a placa de vídeo ficou sem memória (VRAM). Feche outros programas que usam a placa de vídeo (navegador, gravação de tela, sobreposições) e abra o jogo de novo. Se continuar, a placa não tem memória de vídeo suficiente para este jogo.",
+     "Likely cause: the graphics card ran out of video memory (VRAM). Close other programs that use the graphics card (browser, screen recording, overlays) and open the game again. If it keeps happening, the card does not have enough video memory for this game.",
+     "Causa probable: la tarjeta gráfica se quedó sin memoria de vídeo (VRAM). Cierra otros programas que usen la tarjeta gráfica (navegador, grabación de pantalla, superposiciones) y abre el juego de nuevo. Si sigue pasando, la tarjeta no tiene suficiente memoria de vídeo para este juego."},
 };
 static_assert(std::size(kRows) == size_t(S::Count), "a row per string");
 

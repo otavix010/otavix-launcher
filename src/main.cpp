@@ -120,6 +120,7 @@ struct Game {
     int exit_no_memory = -1;  // -1: not looked at yet; the game's log says the memory ran out (looked at once per exit)
     int exit_no_commit = -1;  // -1: not looked at yet; Windows lacked the memory the game commits at start (report 1630)
     bool low_commit = false;  // the last launch had less memory free to commit than the profile's min_commit_mb
+    int exit_no_vram = -1;    // -1: not looked at yet; the graphics card ran out of memory (ErrorOutOfDeviceMemory)
     fs::file_time_type launched_at{};  // when the game was last opened (a log written before is from another session)
     double last_minutes = 0;
 
@@ -1028,6 +1029,7 @@ void PollGame() {
         gm.last_exit = code;
         gm.exit_no_memory = -1;
         gm.exit_no_commit = -1;
+        gm.exit_no_vram = -1;
         gm.last_minutes = double(SDL_GetTicks() - g.started) / 60000.0;
         gm.backups_stale = true;
         RecordSession(gm);
@@ -2596,6 +2598,26 @@ void CrashCard(Game& gm) {
         gm.exit_no_commit = gm.low_commit || said;
     }
     if (gm.exit_no_commit > 0 && gm.exit_no_memory <= 0) ImGui::TextWrapped("%s", Tr(S::CrashNoCommit));
+    // the graphics card ran out of memory: Vulkan's ErrorOutOfDeviceMemory (inFAMOUS on 3 GB cards, 645/775/1198/1349/1569;
+    // on Linux there is no entry program to say so). Not asked before Play: 4 GB cards whose driver pages video memory run
+    // it. The game's log and the profile's files written in this session; lines a wrapper copied from an older log
+    // ("    log: ...", the inFAMOUS entry) are not the emulator's own
+    if (gm.exit_no_vram < 0) {
+        bool said = false;
+        std::error_code ec;
+        std::vector<fs::path> logs{GameLog(gm)};
+        for (const std::string& f : gm.prof.report_files)
+            if (f.find('*') == std::string::npos) logs.push_back(gm.entry.dir / FromU8(f));
+        for (const fs::path& p : logs) {
+            if (said || p.empty() || !fs::is_regular_file(p, ec) || fs::last_write_time(p, ec) < gm.launched_at || ec) continue;
+            std::istringstream lines(FileTail(p, 256 * 1024));
+            for (std::string l; !said && std::getline(lines, l);)
+                said = l.rfind("    log:", 0) != 0 && (l.find("ErrorOutOfDeviceMemory") != std::string::npos ||
+                                                       l.find("VK_ERROR_OUT_OF_DEVICE_MEMORY") != std::string::npos);
+        }
+        gm.exit_no_vram = said;
+    }
+    if (gm.exit_no_vram > 0 && gm.exit_no_memory <= 0 && gm.exit_no_commit <= 0) ImGui::TextWrapped("%s", Tr(S::CrashNoVram));
     ImGui::Spacing();
     std::snprintf(b, sizeof(b), "O jogo fechou com erro (código %s) depois de %.0f minutos.", ExitText(gm.last_exit).c_str(),
                   gm.last_minutes);
