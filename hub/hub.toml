@@ -128,7 +128,7 @@ path = "%SystemDrive%/OtavixPorts/silent-hill"
 profile = "perfis/silent-hill.toml"
 repo = "otavix010/silent-hill-pc"
 branch = "main"
-platforms = { windows = "ok", linux = "beta" }
+platforms = { windows = "ok", linux = "ok" }
 
 [[games]]
 id = "saints-row"
@@ -457,4 +457,4 @@ path = "%SystemDrive%/OtavixPorts/gow-ghost-of-sparta"
 profile = "perfis/gow-ghost-of-sparta.toml"
 repo = "otavix010/gow-chains-pc"
 branch = "main"
-platforms = { windows = "beta", linux = "beta" }
+platforms = { windows = "ok", linux = "ok" }

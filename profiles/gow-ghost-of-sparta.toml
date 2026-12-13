@@ -5,8 +5,6 @@
 [game]
 title = "God of War: Ghost of Sparta"
 subtitle = { pt = "Port nativo do PSP · recompilação estática", en = "Native PSP port · static recompilation", es = "Port nativo de PSP · recompilación estática" }
-status = "beta"
-status_text = { pt = "Beta", en = "Beta", es = "Beta" }
 exe = "bin/gow-ghost-of-sparta.exe"
 port_file = "gerar.ps1"
 args = ["{iso}", "{dir}/bin/imagem.bin"]
