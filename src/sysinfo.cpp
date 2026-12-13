@@ -62,29 +62,37 @@ std::vector<std::pair<std::string, std::string>> SystemInfo() {
     out.push_back({"os", os});
     out.push_back({"cpu", Trim(RegString(HKEY_LOCAL_MACHINE, L"HARDWARE\\DESCRIPTION\\System\\CentralProcessor\\0",
                                          L"ProcessorNameString"))});
-    // the first hardware adapter, with its driver's version
+    // the first hardware adapter, with its driver's version; the other hardware adapters in "gpu_outras" (a laptop with two
+    // graphics chips lists the integrated one first, so the report alone does not say whether a dedicated one exists; 1633)
     IDXGIFactory1* f = nullptr;
     if (SUCCEEDED(CreateDXGIFactory1(__uuidof(IDXGIFactory1), reinterpret_cast<void**>(&f)))) {
         IDXGIAdapter1* a = nullptr;
+        bool first = true;
+        std::string others;
         for (UINT i = 0; f->EnumAdapters1(i, &a) != DXGI_ERROR_NOT_FOUND; i++) {
             DXGI_ADAPTER_DESC1 d{};
             a->GetDesc1(&d);
             if (!(d.Flags & DXGI_ADAPTER_FLAG_SOFTWARE)) {
                 char vram[64];
                 std::snprintf(vram, sizeof(vram), " (%.0f GB)", double(d.DedicatedVideoMemory) / (1024.0 * 1024 * 1024));
-                out.push_back({"gpu", Narrow(d.Description) + vram});
-                LARGE_INTEGER v{};
-                if (SUCCEEDED(a->CheckInterfaceSupport(__uuidof(IDXGIDevice), &v))) {
-                    char ver[64];
-                    std::snprintf(ver, sizeof(ver), "%u.%u.%u.%u", unsigned(HIWORD(v.HighPart)), unsigned(LOWORD(v.HighPart)),
-                                  unsigned(HIWORD(v.LowPart)), unsigned(LOWORD(v.LowPart)));
-                    out.push_back({"driver", ver});
+                if (first) {
+                    out.push_back({"gpu", Narrow(d.Description) + vram});
+                    LARGE_INTEGER v{};
+                    if (SUCCEEDED(a->CheckInterfaceSupport(__uuidof(IDXGIDevice), &v))) {
+                        char ver[64];
+                        std::snprintf(ver, sizeof(ver), "%u.%u.%u.%u", unsigned(HIWORD(v.HighPart)), unsigned(LOWORD(v.HighPart)),
+                                      unsigned(HIWORD(v.LowPart)), unsigned(LOWORD(v.LowPart)));
+                        out.push_back({"driver", ver});
+                    }
+                    first = false;
+                } else {
+                    if (!others.empty()) others += "; ";
+                    others += Narrow(d.Description) + vram;
                 }
-                a->Release();
-                break;
             }
             a->Release();
         }
+        if (!others.empty()) out.push_back({"gpu_outras", others});
         f->Release();
     }
     MEMORYSTATUSEX m{};

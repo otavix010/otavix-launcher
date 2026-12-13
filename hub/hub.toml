@@ -108,7 +108,7 @@ path = "%SystemDrive%/OtavixPorts/asuras-wrath"
 profile = "perfis/asuras-wrath.toml"
 repo = "otavix010/asuras-wrath-pc"
 branch = "main"
-platforms = { windows = "ok", linux = "beta" }
+platforms = { windows = "ok", linux = "ok" }
 
 [[games]]
 id = "dantes-inferno"
@@ -118,7 +118,7 @@ path = "%SystemDrive%/OtavixPorts/dantes-inferno"
 profile = "perfis/dantes-inferno.toml"
 repo = "otavix010/dantes-inferno-pc"
 branch = "main"
-platforms = { windows = "ok", linux = "beta" }
+platforms = { windows = "ok", linux = "ok" }
 
 [[games]]
 id = "silent-hill"
@@ -138,7 +138,7 @@ path = "%SystemDrive%/OtavixPorts/saints-row"
 profile = "perfis/saints-row.toml"
 repo = "otavix010/saints-row-pc"
 branch = "main"
-platforms = { windows = "ok", linux = "beta" }
+platforms = { windows = "ok", linux = "ok" }
 
 [[games]]
 id = "dirt-2"
@@ -148,7 +148,7 @@ path = "%SystemDrive%/OtavixPorts/dirt-2"
 profile = "perfis/dirt-2.toml"
 repo = "otavix010/dirt-2-pc"
 branch = "main"
-platforms = { windows = "ok", linux = "beta" }
+platforms = { windows = "ok", linux = "ok" }
 
 [[games]]
 id = "army-of-two"
