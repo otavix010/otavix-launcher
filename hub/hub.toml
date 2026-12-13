@@ -163,9 +163,12 @@ platforms = { windows = "beta", linux = "beta" }
 [[games]]
 id = "army-of-two-40th-day"
 library = "x360"
-path = "ports/army-of-two-40th-day"
+# made on each PC from the port's code (gerar.ps1); beta: made and played to the first mission with save and Continue, the campaign not played to the end; the repository stays private on GitHub, the server serves its code
+path = "%SystemDrive%/OtavixPorts/army-of-two-40th-day"
 profile = "perfis/army-of-two-40th-day.toml"
-platforms = { windows = "wip", linux = "soon" }
+repo = "otavix010/army-of-two-40th-day-pc"
+branch = "main"
+platforms = { windows = "beta", linux = "beta" }
 
 [[games]]
 id = "army-of-two-devils-cartel"

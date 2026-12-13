@@ -41,6 +41,7 @@ BRANCH = {  # repository: local clone (origin/main is what was published)
     'gow-chains-pc': r'C:\Users\otavi\gow-chains-pc',
     # Army of Two (Xbox 360): private on GitHub, served from a clean clone
     'army-of-two-pc': r'C:\Users\otavi\x360-ports\army-of-two-espelho',
+    'army-of-two-40th-day-pc': r'C:\Users\otavi\x360-ports\army-of-two-40th-day-espelho',
     'tekken-5-pc': r'E:\RecompDev\ps2\repos\tekken-5-pc',
     'blade-2-pc': r'E:\RecompDev\ps2\repos\blade-2-pc',
 }
