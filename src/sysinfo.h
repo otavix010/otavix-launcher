@@ -8,12 +8,17 @@
 
 namespace launcher {
 
-// key (os, cpu, gpu, driver, ram, display), value
+// key (os, cpu, gpu, driver, gpu_outras, ram, commit on Windows, memoria_livre on Linux, display), value
 std::vector<std::pair<std::string, std::string>> SystemInfo();
 
 // on Windows, the memory still free to commit (RAM + paging file not yet promised to programs), in MB; -1 elsewhere or
 // unknown. Tests: LAUNCHER_COMMIT_MB=n pretends n MB free
 int64_t FreeCommitMb();
+
+// on Linux, how many processes of the launcher's cgroup (and so of the game it opened) the kernel's out-of-memory killer
+// has ended (memory.events oom_kill, cgroup v2); -1 elsewhere or unknown. Tests: LAUNCHER_OOM_KILLS=file, the count
+// read from that file (a fake game raises it)
+int64_t OomKills();
 
 // the newest file in a folder; empty when none
 fs::path NewestFile(const fs::path& folder);

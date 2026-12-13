@@ -505,6 +505,11 @@ constexpr Row kRows[] = {
     {"Causa provável: a placa de vídeo ficou sem memória (VRAM). Feche outros programas que usam a placa de vídeo (navegador, gravação de tela, sobreposições) e abra o jogo de novo. Se continuar, a placa não tem memória de vídeo suficiente para este jogo.",
      "Likely cause: the graphics card ran out of video memory (VRAM). Close other programs that use the graphics card (browser, screen recording, overlays) and open the game again. If it keeps happening, the card does not have enough video memory for this game.",
      "Causa probable: la tarjeta gráfica se quedó sin memoria de vídeo (VRAM). Cierra otros programas que usen la tarjeta gráfica (navegador, grabación de pantalla, superposiciones) y abre el juego de nuevo. Si sigue pasando, la tarjeta no tiene suficiente memoria de vídeo para este juego."},
+    // Linux: the kernel's out-of-memory killer ended a process of the launcher's group while the game ran (the cgroup's
+    // memory.events oom_kill went up); the game just vanishes, with no error of its own in the log
+    {"Causa provável: o sistema ficou sem memória RAM e o Linux encerrou o jogo à força. Feche outros programas (navegador, outros jogos) e abra o jogo de novo. Se continuar, aumente o swap (arquivo de troca) do sistema.",
+     "Likely cause: the system ran out of RAM and Linux forcibly closed the game. Close other programs (browser, other games) and open the game again. If it keeps happening, increase the system's swap (swap file).",
+     "Causa probable: el sistema se quedó sin memoria RAM y Linux cerró el juego a la fuerza. Cierra otros programas (navegador, otros juegos) y abre el juego de nuevo. Si continúa, aumenta el swap (archivo de intercambio) del sistema."},
 };
 static_assert(std::size(kRows) == size_t(S::Count), "a row per string");
 

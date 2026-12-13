@@ -121,6 +121,8 @@ struct Game {
     int exit_no_commit = -1;  // -1: not looked at yet; Windows lacked the memory the game commits at start (report 1630)
     bool low_commit = false;  // the last launch had less memory free to commit than the profile's min_commit_mb
     int exit_no_vram = -1;    // -1: not looked at yet; the graphics card ran out of memory (ErrorOutOfDeviceMemory)
+    int64_t oom_at_launch = -1;  // Linux: the launcher's cgroup oom_kill count when the game was opened; -1 unknown
+    bool exit_oom = false;       // Linux: the out-of-memory killer ended a process of ours while the game ran
     fs::file_time_type launched_at{};  // when the game was last opened (a log written before is from another session)
     double last_minutes = 0;
 
@@ -871,6 +873,7 @@ void Launch(int index, bool shaders_done = false) {
     // before the game exists: once it runs, what it commits is no longer free (report 1630)
     gm.low_commit = LowCommitMb(gm) >= 0;
     gm.launched_at = fs::file_time_type::clock::now() - std::chrono::seconds(2);
+    gm.oom_at_launch = OomKills();
     g.proc = SDL_CreateProcessWithProperties(props);
     SDL_DestroyProperties(props);
     SDL_DestroyEnvironment(env);
@@ -1030,6 +1033,7 @@ void PollGame() {
         gm.exit_no_memory = -1;
         gm.exit_no_commit = -1;
         gm.exit_no_vram = -1;
+        gm.exit_oom = gm.oom_at_launch >= 0 && OomKills() > gm.oom_at_launch;
         gm.last_minutes = double(SDL_GetTicks() - g.started) / 60000.0;
         gm.backups_stale = true;
         RecordSession(gm);
@@ -2618,6 +2622,7 @@ void CrashCard(Game& gm) {
         gm.exit_no_vram = said;
     }
     if (gm.exit_no_vram > 0 && gm.exit_no_memory <= 0 && gm.exit_no_commit <= 0) ImGui::TextWrapped("%s", Tr(S::CrashNoVram));
+    if (gm.exit_oom && gm.exit_no_memory <= 0) ImGui::TextWrapped("%s", Tr(S::CrashOomLinux));
     ImGui::Spacing();
     std::snprintf(b, sizeof(b), "O jogo fechou com erro (código %s) depois de %.0f minutos.", ExitText(gm.last_exit).c_str(),
                   gm.last_minutes);
