@@ -8232,8 +8232,11 @@ int main(int argc, char** argv) {
 
     while (!g.quit) {
         SDL_Event e;
-        // while the game runs the launcher only waits for it
-        if (g.proc && (SDL_GetWindowFlags(g.win) & SDL_WINDOW_MINIMIZED)) SDL_WaitEventTimeout(nullptr, 250);
+        // while the game runs the launcher only waits for it: minimized, 4 passes a second; on screen, at most 10 (an
+        // event wakes it at once). A window that is not in front gets no vsync wait under gamescope (Steam Deck, Legion
+        // Go) or some X11/Wayland desktops, and the loop then drew without pause, taking a core and the GPU from the game
+        // (Dirge on SteamOS: 5 fps in the menus with the launcher open, 20 without it)
+        if (g.proc) SDL_WaitEventTimeout(nullptr, (SDL_GetWindowFlags(g.win) & SDL_WINDOW_MINIMIZED) ? 250 : 100);
         TestCapture();
         while (SDL_PollEvent(&e)) {
             if (CaptureEvent(e)) continue;
