@@ -291,6 +291,20 @@ default = false
 label = { pt = "Diagnóstico da GPU", en = "GPU diagnostics", es = "Diagnóstico de la GPU" }
 help = { pt = "Deixe desligado. Ligue só se o jogo fechar porque a placa de vídeo parou de responder: da próxima vez, o log do jogo grava o que a placa executava naquele momento, para enviar no report. Pode custar um pouco de desempenho.", en = "Leave it off. Turn it on only if the game closes because the graphics card stopped responding: next time, the game's log records what the card was running at that moment, to send in the report. It may cost a little performance.", es = "Déjalo desactivado. Actívalo solo si el juego se cierra porque la tarjeta gráfica dejó de responder: la próxima vez, el registro del juego guarda lo que la tarjeta ejecutaba en ese momento, para enviarlo en el report. Puede costar un poco de rendimiento." }
 
+[[options]]
+page = "graphics"
+key = "d3d12_gpu"
+type = "choice"
+# 13/12, engine 1.0.12: laptops with two GPUs ran the game on the integrated one (report 1638)
+default = "high"
+label = { pt = "Placa de vídeo", en = "Graphics card", es = "Tarjeta gráfica" }
+help = { pt = "Em notebooks com duas placas de vídeo, qual delas roda o jogo. O padrão (alto desempenho) usa a placa dedicada (NVIDIA/AMD). Num PC com uma placa só, não muda nada.", en = "On laptops with two graphics cards, which one runs the game. The default (high performance) uses the dedicated card (NVIDIA/AMD). On a PC with a single card, nothing changes.", es = "En portátiles con dos tarjetas gráficas, cuál de ellas ejecuta el juego. El predeterminado (alto rendimiento) usa la tarjeta dedicada (NVIDIA/AMD). En un PC con una sola tarjeta, no cambia nada." }
+choices = [
+  { value = "high", label = { pt = "Alto desempenho (dedicada)", en = "High performance (dedicated)", es = "Alto rendimiento (dedicada)" } },
+  { value = "low", label = { pt = "Economia de energia (integrada)", en = "Power saving (integrated)", es = "Ahorro de energía (integrada)" } },
+  { value = "default", label = { pt = "Ordem do Windows", en = "Windows order", es = "Orden de Windows" } },
+]
+
 # ------------------------------------------------------------------------------------------------ audio
 
 [[options]]
