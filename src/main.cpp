@@ -123,6 +123,7 @@ struct Game {
     int exit_no_vram = -1;    // -1: not looked at yet; the graphics card ran out of memory (ErrorOutOfDeviceMemory)
     int64_t oom_at_launch = -1;  // Linux: the launcher's cgroup oom_kill count when the game was opened; -1 unknown
     bool exit_oom = false;       // Linux: the out-of-memory killer ended a process of ours while the game ran
+    int exit_gpu_lost = -1;      // -1: not looked at yet; the graphics card stopped answering (device lost / removed)
     fs::file_time_type launched_at{};  // when the game was last opened (a log written before is from another session)
     double last_minutes = 0;
 
@@ -1033,6 +1034,7 @@ void PollGame() {
         gm.exit_no_memory = -1;
         gm.exit_no_commit = -1;
         gm.exit_no_vram = -1;
+        gm.exit_gpu_lost = -1;
         gm.exit_oom = gm.oom_at_launch >= 0 && OomKills() > gm.oom_at_launch;
         gm.last_minutes = double(SDL_GetTicks() - g.started) / 60000.0;
         gm.backups_stale = true;
@@ -2567,6 +2569,25 @@ void OpenReport(Game& gm, int cat, const std::string& desc) {
     g.focus_page = true;
 }
 
+// whether a line of the game's log or of the profile's files, written in this session, has one of the words. Lines a
+// wrapper copied from an older log ("    log: ...", the inFAMOUS entry) are not the game's own
+bool SessionLogSays(Game& gm, std::initializer_list<const char*> words) {
+    std::error_code ec;
+    std::vector<fs::path> logs{GameLog(gm)};
+    for (const std::string& f : gm.prof.report_files)
+        if (f.find('*') == std::string::npos) logs.push_back(gm.entry.dir / FromU8(f));
+    for (const fs::path& p : logs) {
+        if (p.empty() || !fs::is_regular_file(p, ec) || fs::last_write_time(p, ec) < gm.launched_at || ec) continue;
+        std::istringstream lines(FileTail(p, 256 * 1024));
+        for (std::string l; std::getline(lines, l);) {
+            if (l.rfind("    log:", 0) == 0) continue;
+            for (const char* w : words)
+                if (l.find(w) != std::string::npos) return true;
+        }
+    }
+    return false;
+}
+
 void CrashCard(Game& gm) {
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18 * g.scale, 14 * g.scale));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0.35f, 0.09f, 0.08f, 0.92f));
@@ -2606,23 +2627,17 @@ void CrashCard(Game& gm) {
     // on Linux there is no entry program to say so). Not asked before Play: 4 GB cards whose driver pages video memory run
     // it. The game's log and the profile's files written in this session; lines a wrapper copied from an older log
     // ("    log: ...", the inFAMOUS entry) are not the emulator's own
-    if (gm.exit_no_vram < 0) {
-        bool said = false;
-        std::error_code ec;
-        std::vector<fs::path> logs{GameLog(gm)};
-        for (const std::string& f : gm.prof.report_files)
-            if (f.find('*') == std::string::npos) logs.push_back(gm.entry.dir / FromU8(f));
-        for (const fs::path& p : logs) {
-            if (said || p.empty() || !fs::is_regular_file(p, ec) || fs::last_write_time(p, ec) < gm.launched_at || ec) continue;
-            std::istringstream lines(FileTail(p, 256 * 1024));
-            for (std::string l; !said && std::getline(lines, l);)
-                said = l.rfind("    log:", 0) != 0 && (l.find("ErrorOutOfDeviceMemory") != std::string::npos ||
-                                                       l.find("VK_ERROR_OUT_OF_DEVICE_MEMORY") != std::string::npos);
-        }
-        gm.exit_no_vram = said;
-    }
+    if (gm.exit_no_vram < 0) gm.exit_no_vram = SessionLogSays(gm, {"ErrorOutOfDeviceMemory", "VK_ERROR_OUT_OF_DEVICE_MEMORY"});
     if (gm.exit_no_vram > 0 && gm.exit_no_memory <= 0 && gm.exit_no_commit <= 0) ImGui::TextWrapped("%s", Tr(S::CrashNoVram));
     if (gm.exit_oom && gm.exit_no_memory <= 0) ImGui::TextWrapped("%s", Tr(S::CrashOomLinux));
+    // the graphics card stopped answering and its driver reset it (1582: inFAMOUS on a Legion Go, "Device lost during
+    // submit", code 133): shadPS4's assertions, Vulkan's and Direct3D 12's names for it. Said only when no memory cause
+    // was: a card out of video memory may end the same way
+    if (gm.exit_gpu_lost < 0)
+        gm.exit_gpu_lost = SessionLogSays(gm, {"Device lost during", "ErrorDeviceLost", "VK_ERROR_DEVICE_LOST",
+                                               "DXGI_ERROR_DEVICE_REMOVED", "DXGI_ERROR_DEVICE_HUNG", "DXGI_ERROR_DEVICE_RESET"});
+    if (gm.exit_gpu_lost > 0 && gm.exit_no_vram <= 0 && gm.exit_no_memory <= 0 && gm.exit_no_commit <= 0 && !gm.exit_oom)
+        ImGui::TextWrapped("%s", Tr(S::CrashGpuLost));
     ImGui::Spacing();
     std::snprintf(b, sizeof(b), "O jogo fechou com erro (código %s) depois de %.0f minutos.", ExitText(gm.last_exit).c_str(),
                   gm.last_minutes);

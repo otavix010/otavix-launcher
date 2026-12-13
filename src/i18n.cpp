@@ -510,6 +510,11 @@ constexpr Row kRows[] = {
     {"Causa provável: o sistema ficou sem memória RAM e o Linux encerrou o jogo à força. Feche outros programas (navegador, outros jogos) e abra o jogo de novo. Se continuar, aumente o swap (arquivo de troca) do sistema.",
      "Likely cause: the system ran out of RAM and Linux forcibly closed the game. Close other programs (browser, other games) and open the game again. If it keeps happening, increase the system's swap (swap file).",
      "Causa probable: el sistema se quedó sin memoria RAM y Linux cerró el juego a la fuerza. Cierra otros programas (navegador, otros juegos) y abre el juego de nuevo. Si continúa, aumenta el swap (archivo de intercambio) del sistema."},
+    // the graphics card stopped answering and the driver reset it (device lost / DXGI_ERROR_DEVICE_REMOVED; 1582): most often
+    // a card or processor out of its factory settings, an old driver, or another program on the card
+    {"Causa provável: a placa de vídeo parou de responder e o driver a reiniciou. Se a placa ou o processador usam overclock ou undervolt (MSI Afterburner, AMD Adrenalin, Decky/PowerTools), volte ao padrão; atualize o driver de vídeo (no Linux, o Mesa) e feche programas que usam a placa de vídeo (gravação de tela, sobreposições). Se acontecer sempre no mesmo lugar do jogo, conte onde no report.",
+     "Likely cause: the graphics card stopped responding and the driver reset it. If the card or the processor is overclocked or undervolted (MSI Afterburner, AMD Adrenalin, Decky/PowerTools), go back to the defaults; update the graphics driver (on Linux, Mesa) and close programs that use the graphics card (screen recording, overlays). If it always happens at the same place in the game, say where in the report.",
+     "Causa probable: la tarjeta gráfica dejó de responder y el controlador la reinició. Si la tarjeta o el procesador usan overclock o undervolt (MSI Afterburner, AMD Adrenalin, Decky/PowerTools), vuelve a los valores de fábrica; actualiza el controlador de vídeo (en Linux, Mesa) y cierra programas que usen la tarjeta gráfica (grabación de pantalla, superposiciones). Si pasa siempre en el mismo lugar del juego, cuenta dónde en el report."},
 };
 static_assert(std::size(kRows) == size_t(S::Count), "a row per string");
 
