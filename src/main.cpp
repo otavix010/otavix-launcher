@@ -3311,6 +3311,16 @@ void BuildOrUnpack(Game& gm, bool redo) {
         gm.build_form = true;
         return;
     }
+    // report 1653: a newer port out and not installed: the generator would run the old code with its old engine, and
+    // the update coming in afterwards leaves the folder half one, half the other. The update first, then the game
+    if (std::string latest; !gm.fetcher.Busy() && PortHasUpdate(gm, latest)) {
+        gm.busy_error = L3("Há uma versão nova do port (", "A new version of the port is out (", "Hay una versión nueva del port (") + latest +
+                        L3("). Clique em \"Atualizar o port\", na página do jogo, e depois gere o jogo: assim ele já sai com o código e o motor novos.",
+                           "). Click \"Update the port\" on the game's page, then make the game: that way it comes out with the new code and engine.",
+                           "). Pulsa \"Actualizar el port\" en la página del juego y luego genera el juego: así sale ya con el código y el motor nuevos.");
+        gm.build_form = true;
+        return;
+    }
     std::string gone = PickedInputGone(gm);
     if (!gone.empty()) {
         gm.unpack_error = gone;

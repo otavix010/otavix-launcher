@@ -76,9 +76,12 @@ std::wstring FreshEnvironment() {
 }
 
 // one argument as the program reads it back (CommandLineToArgvW): backslashes doubled before a quote and at the end,
-// or a folder ending with its separator ("F:\", "...\game\") came out as F:\" with the rest of the line in it
+// or a folder ending with its separator ("F:\", "...\game\") came out as F:\" with the rest of the line in it.
+// Report 1659: the line goes through cmd.exe, and a path without spaces but with & | < > ^ ( ) (D:\Jogos&Mods) cut it
+// there: the generator got half the path and cmd ran the rest as a command. Between quotes cmd leaves them alone
+// (a %NAME% of a variable set is still expanded by cmd, quotes or not)
 std::wstring Quote(const std::wstring& a) {
-    if (!a.empty() && a.find_first_of(L" \t\"") == std::wstring::npos) return a;
+    if (!a.empty() && a.find_first_of(L" \t\"&|<>^()") == std::wstring::npos) return a;
     std::wstring q = L"\"";
     size_t slashes = 0;
     for (wchar_t c : a) {
