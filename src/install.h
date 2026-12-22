@@ -19,6 +19,10 @@ bool IsArchive(const fs::path& p);
 bool IsDiscImage(const fs::path& p);
 // the game's id on a disc image or in a folder with PS3_GAME ("BCUS98232", "SCUS_974.81"); empty when it cannot be read
 std::string DiscId(const fs::path& p);
+// an executable of a PlayStation 2 disc, named by its id: SCUS_974.81
+bool IsPs2ExeName(const std::string& name);
+// the executable the SYSTEM.CNF of an extracted PlayStation 2 disc boots, when it is there with an id for a name
+std::string DiscBootFile(const fs::path& disc);
 // a game that is one file, by the profile's extensions
 bool IsGameFile(const fs::path& p, const InstallSpec& spec);
 

@@ -124,6 +124,7 @@ struct Game {
     int64_t oom_at_launch = -1;  // Linux: the launcher's cgroup oom_kill count when the game was opened; -1 unknown
     bool exit_oom = false;       // Linux: the out-of-memory killer ended a process of ours while the game ran
     int exit_gpu_lost = -1;      // -1: not looked at yet; the graphics card stopped answering (device lost / removed)
+    int exit_bad_disc = -1;      // -1: not looked at yet; the game found its disc copy incomplete or wrong
     fs::file_time_type launched_at{};  // when the game was last opened (a log written before is from another session)
     double last_minutes = 0;
 
@@ -698,6 +699,22 @@ std::string Expand(Game& gm, const std::string& s) {
     return out;
 }
 
+// a PlayStation 2 port opens the executable extracted from the disc, and the profile names one edition's: the European
+// God of War II leaves SCES_542.06 there, not SCUS_974.81, and never opened from here (report 1671). other: the profile's
+// argument -> the file there is, for the ones that differ; false when there is none
+bool DiscExes(Game& gm, std::map<std::string, std::string>& other) {
+    std::error_code ec;
+    for (const std::string& a : gm.prof.args) {
+        if (a.rfind("{dir}/trabalho/disc/", 0) != 0) continue;
+        const fs::path want = FromU8(Expand(gm, a));
+        if (fs::is_regular_file(want, ec)) continue;
+        const std::string boot = IsPs2ExeName(U8(want.filename())) ? DiscBootFile(want.parent_path()) : std::string();
+        if (boot.empty()) return false;
+        other[a] = U8(want.parent_path() / FromU8(boot));
+    }
+    return true;
+}
+
 // the open game's theme, when the setting allows and no game is running
 // the theme the port's profile makes from the player's game, once, in the background: PlayTheme runs again when done
 void MakeGameTheme(Game& gm, const fs::path& dir) {
@@ -802,6 +819,12 @@ void Launch(int index, bool shaders_done = false) {
         Toast(Tr(S::BuildCopyMissing), 6000);
         return;
     }
+    // the disc's executable gone from the port's folder: its page says what to do
+    std::map<std::string, std::string> disc_exe;
+    if (!DiscExes(gm, disc_exe)) {
+        Toast(Tr(S::DiscExeMissing), 6000);
+        return;
+    }
     gm.store.FillDefaults(gm.prof);
     if (gm.store.Dirty() && !gm.store.Save()) Toast(Tr(S::SaveFailed));
     WriteOptionsFile(gm);
@@ -827,7 +850,8 @@ void Launch(int index, bool shaders_done = false) {
     std::vector<std::string> args = gm.prof.wrap;
     args.push_back(U8(exe_path));
     for (const std::string& a : gm.prof.args) {
-        std::string v = Expand(gm, a);
+        const auto other = disc_exe.find(a);  // another edition's executable
+        std::string v = other != disc_exe.end() ? other->second : Expand(gm, a);
         // an option standing alone that is only a flag ("--windowed" or nothing) leaves no empty argument behind
         if (v.empty() && a.size() > 2 && a.front() == '{' && a.back() == '}' && a != "{game}") continue;
         if (a.find("{dir}") != std::string::npos) v = U8(FromU8(v).make_preferred());  // a path in the port: \ throughout
@@ -1035,6 +1059,7 @@ void PollGame() {
         gm.exit_no_commit = -1;
         gm.exit_no_vram = -1;
         gm.exit_gpu_lost = -1;
+        gm.exit_bad_disc = -1;
         gm.exit_oom = gm.oom_at_launch >= 0 && OomKills() > gm.oom_at_launch;
         gm.last_minutes = double(SDL_GetTicks() - g.started) / 60000.0;
         gm.backups_stale = true;
@@ -2635,9 +2660,21 @@ void CrashCard(Game& gm) {
     // was: a card out of video memory may end the same way
     if (gm.exit_gpu_lost < 0)
         gm.exit_gpu_lost = SessionLogSays(gm, {"Device lost during", "ErrorDeviceLost", "VK_ERROR_DEVICE_LOST",
-                                               "DXGI_ERROR_DEVICE_REMOVED", "DXGI_ERROR_DEVICE_HUNG", "DXGI_ERROR_DEVICE_RESET"});
+                                               "DXGI_ERROR_DEVICE_REMOVED", "DXGI_ERROR_DEVICE_HUNG", "DXGI_ERROR_DEVICE_RESET",
+                                               "the GPU dropped the device"});  // FIFA Street 2 (1645, 1673)
     if (gm.exit_gpu_lost > 0 && gm.exit_no_vram <= 0 && gm.exit_no_memory <= 0 && gm.exit_no_commit <= 0 && !gm.exit_oom)
         ImGui::TextWrapped("%s", Tr(S::CrashGpuLost));
+    // report 1677: the Ascension's own check of the disc copy. "(sem efeito" marks a bad file the game does not use
+    if (gm.exit_bad_disc < 0) {
+        gm.exit_bad_disc = 0;
+        if (gm.last_exit == 5) {
+            std::istringstream lines(FileTail(GameLog(gm), 64 * 1024));
+            for (std::string l; !gm.exit_bad_disc && std::getline(lines, l);)
+                gm.exit_bad_disc = l.rfind("[disco] ", 0) == 0 && l.find("/PS3_GAME/") != std::string::npos &&
+                                   l.find("(sem efeito") == std::string::npos;
+        }
+    }
+    if (gm.exit_bad_disc > 0) ImGui::TextWrapped("%s", Tr(S::CrashDiscFiles));
     ImGui::Spacing();
     std::snprintf(b, sizeof(b), "O jogo fechou com erro (código %s) depois de %.0f minutos.", ExitText(gm.last_exit).c_str(),
                   gm.last_minutes);
@@ -3564,6 +3601,11 @@ void BuildCard(Game& gm) {
         ImGui::TextDisabled("%s", U8(FindGame(gm)).c_str());
         // the player's copy gone from where it was picked: picked again (the form's button runs the generator with
         // nothing to redo, and it remakes the link)
+        if (std::map<std::string, std::string> other; !DiscExes(gm, other)) {
+            ImGui::Spacing();
+            ImGui::TextColored(ImVec4(0.95f, 0.45f, 0.4f, 1), "● %s", Tr(S::DiscExeMissing));
+            ImGui::TextWrapped("%s", Tr(S::DiscExeMissingHelp));
+        }
         if (CopyMissing(gm)) {
             ImGui::Spacing();
             ImGui::TextColored(ImVec4(0.95f, 0.45f, 0.4f, 1), "● %s", Tr(S::BuildCopyMissing));
@@ -3798,7 +3840,7 @@ void BuildCard(Game& gm) {
     ImGui::Spacing();
     ImGui::PushStyleColor(ImGuiCol_Button, Accent(0.75f));
     ImGui::BeginDisabled(!tools_ok || !inputs_ok || g.proc != nullptr);
-    bool press = test_build && tools_ok && inputs_ok && g.proc == nullptr;
+    bool press = test_build && tools_ok && inputs_ok && g.proc == nullptr && !gm.fetcher.Busy();
     if (press) test_build = false;
     if (ImGui::Button(Tr(S::BuildStart), ImVec2(320 * g.scale, 0)) || press) {
         // a made game whose copy only moved: nothing to redo, the generator just links the copy again
@@ -8075,6 +8117,9 @@ int main(int argc, char** argv) {
     if (!g.ren) return 1;
     SDL_SetRenderVSync(g.ren, 1);
     SDL_SetWindowPosition(g.win, SDL_WINDOWPOS_CENTERED, SDL_WINDOWPOS_CENTERED);
+    // tests: LAUNCHER_POS="x,y" is where the window is born (the second screen, the first one being in use)
+    if (const char* at = SDL_getenv("LAUNCHER_POS"); at && std::strchr(at, ','))
+        SDL_SetWindowPosition(g.win, std::atoi(at), std::atoi(std::strchr(at, ',') + 1));
     if (g.state.Str("window_mode", "window") == "fullscreen") SDL_SetWindowFullscreen(g.win, true);
     SDL_ShowWindow(g.win);
 

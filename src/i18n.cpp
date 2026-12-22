@@ -515,6 +515,15 @@ constexpr Row kRows[] = {
     {"Causa provável: a placa de vídeo parou de responder e o driver a reiniciou. Se a placa ou o processador usam overclock ou undervolt (MSI Afterburner, AMD Adrenalin, Decky/PowerTools), volte ao padrão; atualize o driver de vídeo (no Linux, o Mesa) e feche programas que usam a placa de vídeo (gravação de tela, sobreposições). Se acontecer sempre no mesmo lugar do jogo, conte onde no report.",
      "Likely cause: the graphics card stopped responding and the driver reset it. If the card or the processor is overclocked or undervolted (MSI Afterburner, AMD Adrenalin, Decky/PowerTools), go back to the defaults; update the graphics driver (on Linux, Mesa) and close programs that use the graphics card (screen recording, overlays). If it always happens at the same place in the game, say where in the report.",
      "Causa probable: la tarjeta gráfica dejó de responder y el controlador la reinició. Si la tarjeta o el procesador usan overclock o undervolt (MSI Afterburner, AMD Adrenalin, Decky/PowerTools), vuelve a los valores de fábrica; actualiza el controlador de vídeo (en Linux, Mesa) y cierra programas que usen la tarjeta gráfica (grabación de pantalla, superposiciones). Si pasa siempre en el mismo lugar del juego, cuenta dónde en el report."},
+    // the God of War: Ascension closes with code 5 when files of the disc copy are missing or wrong ("[disco] ..." in its log)
+    {"Causa provável: a cópia do disco está incompleta ou tem arquivos com o conteúdo errado (o log do jogo diz quais). Extraia ou copie o jogo de novo, confira o espaço livre e clique em \"Escolher o disco de novo\".",
+     "Likely cause: the disc copy is incomplete or has files with the wrong content (the game's log says which). Extract or copy the game again, check the free space and click \"Pick the disc again\".",
+     "Causa probable: la copia del disco está incompleta o tiene archivos con el contenido incorrecto (el registro del juego dice cuáles). Extrae o copia el juego de nuevo, comprueba el espacio libre y pulsa \"Elegir el disco de nuevo\"."},
+    // a PlayStation 2 port whose extracted disc lost the game's executable (report 1671)
+    {"Faltam os arquivos do disco", "The disc's files are missing", "Faltan los archivos del disco"},
+    {"O executável do jogo não está mais na pasta do port (trabalho/disc). Clique em \"Escolher o disco de novo\" e gere o jogo de novo para extrair o disco.",
+     "The game's executable is no longer in the port's folder (trabalho/disc). Click \"Pick the disc again\" and make the game again to extract the disc.",
+     "El ejecutable del juego ya no está en la carpeta del port (trabalho/disc). Pulsa \"Elegir el disco de nuevo\" y genera el juego de nuevo para extraer el disco."},
 };
 static_assert(std::size(kRows) == size_t(S::Count), "a row per string");
 

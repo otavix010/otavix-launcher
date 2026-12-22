@@ -420,6 +420,26 @@ std::string FolderId(const fs::path& dir) {
 
 }  // namespace
 
+bool IsPs2ExeName(const std::string& name) {
+    const char* shape = "AAAA_000.00";
+    if (name.size() != std::strlen(shape)) return false;
+    for (size_t i = 0; i < name.size(); i++) {
+        const unsigned char c = (unsigned char)name[i];
+        if (shape[i] == 'A' ? !std::isalpha(c) : shape[i] == '0' ? !std::isdigit(c) : c != (unsigned char)shape[i]) return false;
+    }
+    return true;
+}
+
+std::string DiscBootFile(const fs::path& disc) {
+    std::error_code ec;
+    std::ifstream f(disc / "SYSTEM.CNF", std::ios::binary);
+    std::string cnf(4096, '\0');
+    f.read(cnf.data(), (std::streamsize)cnf.size());
+    cnf.resize((size_t)std::max<std::streamsize>(f.gcount(), 0));
+    const std::string id = BootId(cnf);
+    return IsPs2ExeName(id) && fs::is_regular_file(disc / id, ec) ? id : std::string();
+}
+
 std::string DiscId(const fs::path& p) {
     try {
         std::error_code ec;
