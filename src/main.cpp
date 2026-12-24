@@ -2628,7 +2628,8 @@ void CrashCard(Game& gm) {
     // the GoW port says in its log when the commit of guest memory failed (reports 590-595: a paging file too small)
     if (gm.exit_no_memory < 0)
         gm.exit_no_memory = FileTail(GameLog(gm), 64 * 1024).find("[memória] SEM MEMÓRIA") != std::string::npos;
-    if (gm.exit_no_memory > 0) ImGui::TextWrapped("%s", Tr(S::CrashNoMemory));
+    if (gm.exit_no_memory > 0)
+        ImGui::TextWrapped("%s", Tr(g.here == Platform::Linux ? S::CrashNoMemoryLinux : S::CrashNoMemory));
     // report 1630: launched with less memory free than the game commits at start, or the emulator stopped where it takes
     // the console's memory (shadPS4: an assertion in address_space.cpp; Windows' own words are in the player's language).
     // Only the logs written in this session, and only the emulator's own lines: the inFAMOUS entry's entrada.txt keeps the
