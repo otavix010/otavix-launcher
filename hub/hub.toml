@@ -289,7 +289,7 @@ repo = "otavix010/drakengard-pc"
 
 branch = "main"
 
-platforms = { windows = "wip", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 
 
@@ -307,7 +307,7 @@ repo = "otavix010/drakengard-2-pc"
 
 branch = "main"
 
-platforms = { windows = "wip", linux = "soon" }
+platforms = { windows = "beta", linux = "beta" }
 
 
 
