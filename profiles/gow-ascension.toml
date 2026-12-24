@@ -331,6 +331,21 @@ choices = [
 
 [[options]]
 page = "video"
+key = "GOWA_ANISO"
+target = "env"
+type = "choice"
+default = "16"
+label = { pt = "Filtro anisotrópico", en = "Anisotropic filtering", es = "Filtro anisotrópico" }
+help = { pt = "Deixa nítidas as texturas vistas de lado, como o chão e as paredes ao longe, que no PS3 ficam borradas. Nos nossos testes o fps quase não mudou; se a sua placa for fraca, use 4x ou desligue. Vale depois de gerar o jogo com a versão de dezembro de 2026 ou mais nova.", en = "Keeps textures seen at an angle sharp, like the floor and walls in the distance, which are blurry on PS3. In our tests the fps barely changed; on a weak graphics card, use 4x or turn it off. Takes effect once the game is generated with the December 2026 version or newer.", es = "Mantiene nítidas las texturas vistas de lado, como el suelo y las paredes a lo lejos, que en PS3 se ven borrosas. En nuestras pruebas los fps casi no cambiaron; si tu tarjeta es débil, usa 4x o desactívalo. Vale después de generar el juego con la versión de diciembre de 2026 o más nueva." }
+choices = [
+  { value = "1", label = { pt = "Desligado (como no PS3)", en = "Off (as on PS3)", es = "Desactivado (como en PS3)" } },
+  { value = "4", label = { pt = "4x", en = "4x", es = "4x" } },
+  { value = "8", label = { pt = "8x", en = "8x", es = "8x" } },
+  { value = "16", label = { pt = "16x (recomendado)", en = "16x (recommended)", es = "16x (recomendado)" } },
+]
+
+[[options]]
+page = "video"
 key = "PS3_WINDOW_MONITOR"
 target = "env"
 type = "choice"
