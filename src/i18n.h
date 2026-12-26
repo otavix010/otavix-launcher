@@ -48,7 +48,7 @@ enum class S {
     SuggestTitle, SuggestIntro, SuggestAbout, SuggestLauncher, SuggestText, SuggestSent, SuggestMine,
     OnlyWindows,
     LowMemTitle, LowMemText, LowMemPlayAnyway, CrashNoCommit, CrashNoVram, CrashOomLinux, CrashGpuLost,
-    CrashDiscFiles, DiscExeMissing, DiscExeMissingHelp,
+    CrashDiscFiles, CrashNoDx12, DiscExeMissing, DiscExeMissingHelp,
     Count
 };
 

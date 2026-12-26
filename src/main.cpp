@@ -124,6 +124,7 @@ struct Game {
     int64_t oom_at_launch = -1;  // Linux: the launcher's cgroup oom_kill count when the game was opened; -1 unknown
     bool exit_oom = false;       // Linux: the out-of-memory killer ended a process of ours while the game ran
     int exit_gpu_lost = -1;      // -1: not looked at yet; the graphics card stopped answering (device lost / removed)
+    int exit_no_dx12 = -1;       // -1: not looked at yet; the game found a graphics card without DirectX 12
     int exit_bad_disc = -1;      // -1: not looked at yet; the game found its disc copy incomplete or wrong
     fs::file_time_type launched_at{};  // when the game was last opened (a log written before is from another session)
     double last_minutes = 0;
@@ -1060,6 +1061,7 @@ void PollGame() {
         gm.exit_no_vram = -1;
         gm.exit_gpu_lost = -1;
         gm.exit_bad_disc = -1;
+        gm.exit_no_dx12 = -1;
         gm.exit_oom = gm.oom_at_launch >= 0 && OomKills() > gm.oom_at_launch;
         gm.last_minutes = double(SDL_GetTicks() - g.started) / 60000.0;
         gm.backups_stale = true;
@@ -2676,6 +2678,12 @@ void CrashCard(Game& gm) {
         }
     }
     if (gm.exit_bad_disc > 0) ImGui::TextWrapped("%s", Tr(S::CrashDiscFiles));
+    // reports 1686/1687: the Ascension on an Intel HD 4000. The port closes with 6 when the video did not start, and its
+    // log says whether that was for want of DirectX 12 (under Proton the cause is Vulkan's, which the port explains)
+    if (gm.exit_no_dx12 < 0)
+        gm.exit_no_dx12 = g.here == Platform::Windows && gm.last_exit == 6 &&
+                          FileTail(GameLog(gm), 64 * 1024).find("[video] sem DirectX 12") != std::string::npos;
+    if (gm.exit_no_dx12 > 0) ImGui::TextWrapped("%s", Tr(S::CrashNoDx12));
     ImGui::Spacing();
     std::snprintf(b, sizeof(b), "O jogo fechou com erro (código %s) depois de %.0f minutos.", ExitText(gm.last_exit).c_str(),
                   gm.last_minutes);
