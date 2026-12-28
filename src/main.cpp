@@ -4360,6 +4360,24 @@ void AdvancedPage() {
     g.focus_tab = false;
 }
 
+// the help box under the options: as tall as the longest help of the open page needs, so that it neither cuts a text nor
+// moves as the focus goes from one option to another; past 40% of the window it scrolls
+float HelpBoxHeight(const Entry& cur, float width, float window_h) {
+    const Game& gm = G();
+    int page = cur.page;
+    if (cur.kind == Kind::Advanced) {
+        std::vector<int> pages = AdvancedPages();
+        page = pages.empty() ? -1 : pages[size_t(std::clamp(gm.tab, 0, int(pages.size()) - 1))];
+    }
+    float text = 0;
+    if (page >= 0 && page < int(gm.prof.pages.size()))
+        for (const Option& o : gm.prof.options)
+            if (o.page == gm.prof.pages[size_t(page)].id && !o.help.Empty())
+                text = std::max(text, ImGui::CalcTextSize(Tx(o.help), nullptr, false, width).y);
+    float least = 76 * g.scale;
+    return std::clamp(text + 34 * g.scale, least, std::max(least, window_h * 0.4f));
+}
+
 std::string Bytes(uint64_t b) {
     char s[32];
     if (b >= 1048576) std::snprintf(s, sizeof(s), "%.1f MB", b / 1048576.0);
@@ -7951,10 +7969,10 @@ void Frame() {
     ImGui::SetCursorPos(ImVec2(pad * 2 + side, pad + bar));
     ImGui::PushStyleColor(ImGuiCol_ChildBg, ImVec4(0, 0, 0, 0));
     ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18 * g.scale, 18 * g.scale));
-    float help_h = 76 * g.scale;
     bool game = g.screen == Screen::Game;
     Entry cur = game ? Current() : Entry{Kind::Home};
     bool has_help_box = game && (cur.kind == Kind::Page || cur.kind == Kind::Advanced);
+    float help_h = has_help_box ? HelpBoxHeight(cur, size.x - side - pad * 3 - 36 * g.scale, size.y) : 0;
     ImGui::BeginChild("content", ImVec2(size.x - side - pad * 3, size.y - foot - pad * 2 - bar - (has_help_box ? help_h : 0)),
                       ImGuiChildFlags_AlwaysUseWindowPadding);
     ImGui::PushFont(g.body, 19);
@@ -8000,8 +8018,10 @@ void Frame() {
     if (has_help_box) {
         ImGui::SetCursorPos(ImVec2(pad * 2 + side, size.y - foot - pad - help_h));
         ImGui::PushStyleVar(ImGuiStyleVar_WindowPadding, ImVec2(18 * g.scale, 12 * g.scale));
-        ImGui::BeginChild("help", ImVec2(size.x - side - pad * 3, help_h - 8 * g.scale), ImGuiChildFlags_AlwaysUseWindowPadding,
-                          ImGuiWindowFlags_NoScrollbar);
+        ImGui::BeginChild("help", ImVec2(size.x - side - pad * 3, help_h - 8 * g.scale), ImGuiChildFlags_AlwaysUseWindowPadding);
+        // tests: LAUNCHER_HELP=key, that option's help in the box
+        if (const char* k = SDL_getenv("LAUNCHER_HELP"))
+            if (const Option* o = G().prof.Find(k)) g.help = Tx(o->help);
         ImGui::PushStyleColor(ImGuiCol_Text, ImVec4(0.75f, 0.76f, 0.8f, 1));
         ImGui::TextWrapped("%s", g.help.c_str());
         ImGui::PopStyleColor();
